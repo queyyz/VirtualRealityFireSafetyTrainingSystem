@@ -15,4 +15,4 @@ dotnet test tests/VRFireSafety.Core.Tests --collect "XPlat Code Coverage"
 
 ถ้า repo อยู่ในโฟลเดอร์ที่ path ยาวมาก ให้เพิ่ม `--artifacts-path C:/temp/vrfs`
 
-ผลล่าสุดและข้อบกพร่องที่พบอยู่ใน [รายงาน CP3](../docs/vv/cp3/02-unit-test-and-coverage.md) เทสต์ที่ไม่ผ่าน 10 กรณีคือจุดที่โค้ดยังไม่ตรง SRS ไม่ได้ปิดหรือข้ามไว้
+ผลล่าสุดและข้อบกพร่องที่พบอยู่ใน [รายงาน CP3](../docs/vv/cp3/02-unit-test-and-coverage.md) ถ้าใช้โค้ดก่อนแก้ DEF-02 ชุดทดสอบนี้จะคอมไพล์ไม่ผ่าน เพราะแบบคะแนนด่านอพยพรับรหัสด่านแล้ว

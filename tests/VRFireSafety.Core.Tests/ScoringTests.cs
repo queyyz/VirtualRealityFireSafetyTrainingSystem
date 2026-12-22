@@ -97,16 +97,16 @@ namespace VRFireSafety.Tests
         [TestCase(TestName = "TC-10-29")]
         public void EvacuationSheet_MatchesSrsWeights()
         {
-            Assert.That(StageScoring.CreateEvacuationSheet().Components.Select(c => c.Weight), Is.EqualTo(new double[] { 15, 30, 25, 15, 15 }));
+            Assert.That(StageScoring.CreateEvacuationSheet("E1").Components.Select(c => c.Weight), Is.EqualTo(new double[] { 15, 30, 25, 15, 15 }));
         }
 
-        // FR-04.10: route items E1=1, E2=3, E3=2; one safety item in every stage. The code has one sheet for all stages.
+        // FR-04.10: route items E1=1, E2=3, E3=2; one safety item in every stage.
         [TestCase("E1", 1, TestName = "TC-10-30")]
         [TestCase("E2", 3, TestName = "TC-10-31")]
         [TestCase("E3", 2, TestName = "TC-10-32")]
         public void EvacuationItems_MatchSrsPerStage(string stage, int routeItems)
         {
-            var s = StageScoring.CreateEvacuationSheet();
+            var s = StageScoring.CreateEvacuationSheet(stage);
             Assert.Multiple(() =>
             {
                 Assert.That(s.FindComponent(StageScoring.EvacRoute).Items, Has.Count.EqualTo(routeItems), stage + " route items");
