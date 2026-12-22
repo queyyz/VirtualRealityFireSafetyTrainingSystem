@@ -227,7 +227,7 @@ adb install -r .\<ไฟล์>.apk
 | ใบงานวิเคราะห์กรณีศึกษา | [`docs/vv/01-case-analysis.pdf`](docs/vv/01-case-analysis.pdf) | ใบงานกลุ่มในคาบครั้งที่ 1 (Ariane 5) |
 | V&V Strategy | [`docs/vv/02-vv-strategy.md`](docs/vv/02-vv-strategy.md) | ฉบับ 1.3 · 23 ธ.ค. 2569 |
 | CP1 ผลการทบทวน SRS | [`docs/vv/cp1/`](docs/vv/cp1/README.md) | ส่งแล้ว 13 ธ.ค. 2569 |
-| CP2 แผนการทดสอบหลัก | `docs/vv/cp2/` | ยังไม่ส่ง · กำหนด 27 ธ.ค. 2569 |
+| CP2 แผนการทดสอบหลัก | [`docs/vv/cp2/`](docs/vv/cp2/README.md) | Master Test Plan ฉบับ 1.0 ทะเบียนความเสี่ยง และการประมาณการ (23 ธ.ค. 2569) |
 
 ### 4.1 เอกสารอ้างอิงหลัก
 
