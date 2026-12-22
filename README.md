@@ -9,6 +9,7 @@
 [Repository](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem) · [Issues](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues) · [เอกสาร](#documents)
 
 <a id="overview"></a>
+
 ## 1. ภาพรวมโครงงาน
 
 - **รหัสทีม ENGSE601:** T19
@@ -88,6 +89,7 @@
 **อยู่นอกขอบเขต:** เพลิงโลหะ เพลิงขนาดใหญ่ ภัยอื่น อาคารครบทุกชั้น สถานที่เพิ่มเติม ฟิสิกส์ควันขั้นสูง ผู้เล่นหลายคน บัญชีออนไลน์ เซิร์ฟเวอร์ AI เซนเซอร์ชีวมิติ ระบบ LMS และการติดตามระยะยาว ต้นแบบเป็นสื่อเสริม ไม่ใช้รับรองความสามารถหรือทดแทนการฝึกตามข้อกำหนดของหน่วยงาน
 
 <a id="next-work"></a>
+
 ### 1.4 แผนพัฒนาและงานถัดไป
 
 พัฒนาแบบวนรอบ 3 รอบใน 16 สัปดาห์ (1 ภาคเรียน) ใช้ FR-01–16 เป็น Product Backlog เริ่มต้น และทำ MVP ห้องเรียน L0–F1–E1 ให้ใช้งานได้ก่อน
@@ -106,6 +108,7 @@
 **ยังไม่ระบุในแบบเสนอโครงงาน:** วันเริ่มและวันส่ง, ชื่อโรงเรียน ระดับชั้น และช่วงอายุผู้ทดลอง (รับเฉพาะอายุ 13 ปีขึ้นไป), จำนวนผู้ทดลองหลัก 20 คนและนำร่อง 5 คนยังเป็นค่าที่เสนอ, เวลาอ้างอิงของด่าน E1–E3 (วัดหลังสร้างฉาก), กำหนดการตรวจของผู้เชี่ยวชาญ, ช่วงเวลายืมแว่น และการขออนุญาตโรงเรียน
 
 <a id="team"></a>
+
 ## 2. ทีมและหน้าที่
 
 | สมาชิก | GitHub | บทบาท | งานที่รับผิดชอบ | งาน V&V ที่รับผิดชอบ |
@@ -117,6 +120,7 @@
 - **ผู้เชี่ยวชาญด้านอัคคีภัย:** หัวหน้าป้องกันและบรรเทาสาธารณภัย สถานีดับเพลิง เทศบาลตำบลสันกำแพง ตรวจเนื้อหา ขั้นตอน ฉาก และข้อสอบตาม RULE-10
 
 <a id="setup"></a>
+
 ## 3. เทคโนโลยีและการรันระบบ
 
 ### 3.1 เทคโนโลยีและโครงสร้าง
@@ -211,6 +215,7 @@ adb install -r .\<ไฟล์>.apk
 | หา Behavior Log ไม่เจอ | ไฟล์อยู่ในพื้นที่เก็บข้อมูลของแอป (`Application.persistentDataPath`) บนแว่น |
 
 <a id="documents"></a>
+
 ## 4. เอกสารของโครงงาน
 
 | เอกสาร | ไฟล์/ตำแหน่ง | ฉบับหรือสถานะ |
@@ -235,16 +240,18 @@ adb install -r .\<ไฟล์>.apk
 2. R. Lovreglio et al., "Comparing the effectiveness of fire extinguisher virtual reality and video training," *Virtual Reality*, 2021. doi:10.1007/s10055-020-00447-5
 3. Z. Feng et al., "Immersive virtual reality serious games for evacuation training and research: A systematic literature review," *Computers & Education*, 2018. doi:10.1016/j.compedu.2018.09.002
 4. J. Clifton and S. Palmisano, "Effects of steering locomotion and teleporting on cybersickness and presence in HMD-based virtual reality," *Virtual Reality*, 2020. doi:10.1007/s10055-019-00407-8
-5. U.S. Fire Administration, "Choosing and Using Fire Extinguishers." https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/fire-extinguishers/
+5. U.S. Fire Administration, "Choosing and Using Fire Extinguishers." <https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/fire-extinguishers/>
 6. กรมป้องกันและบรรเทาสาธารณภัย, คู่มืออพยพหนีไฟของหน่วยงานภายในกรมป้องกันและบรรเทาสาธารณภัย พ.ศ. 2566
 
 รายการอ้างอิงครบ 20 รายการอยู่ในแบบเสนอโครงงานส่วนที่ 12 เลขในวงเล็บใน README นี้ เช่น [13] ใช้เลขตามแบบเสนอโครงงาน ไม่ใช่ลำดับในรายการด้านบน
 
 <a id="collaboration"></a>
+
 ## 5. การทำงานร่วมกันและการแจ้งข้อบกพร่อง
 
 - **branch หลัก:** `main`
-- **CI ที่รันทุก pull request:** ยังไม่มี
+- **วิธีรวมงาน:** ทำงานใน branch แยก เปิด pull request และต้องมีผู้รีวิวจากทีมอื่นอย่างน้อย 1 คนกด Approve ก่อน merge เข้า `main` ไม่ push ตรงเข้า `main` (ทีมคนเดียว ผู้รีวิวให้ความเห็นและ Approve เท่านั้น ไม่ push)
+- **CI ที่รันทุก pull request:** [`.github/workflows/lint.yml`](.github/workflows/lint.yml) รัน markdownlint ต้องไม่มีข้อผิดพลาดก่อน merge กฎอยู่ใน [`.markdownlint-cli2.jsonc`](.markdownlint-cli2.jsonc) รันบนเครื่องด้วย `npm ci` แล้ว `npm run lint` (ตรวจเฉพาะเอกสารใน repository นี้ ยังไม่ตรวจโค้ด C# ในคลังส่วนตัว)
 - **เปลี่ยน SRS:** SRS ฉบับ 1.1 เป็น baseline ให้เปิด issue ติดป้าย `type:change` ก่อน ไม่แก้ SRS ตรง
 - **รุ่นของเอกสาร:** ใช้ git tag เช่น `srs-v1.0`, `srs-v1.1`
 - **รุ่นที่ใช้ประเมิน:** บันทึก Git Tag รุ่นแอป รุ่นกฎ และแบบประเมินเมื่อผ่านเกณฑ์ตรึงรุ่น และไม่รวมข้อมูลต่างรุ่นโดยไม่มีเหตุผลรองรับ
