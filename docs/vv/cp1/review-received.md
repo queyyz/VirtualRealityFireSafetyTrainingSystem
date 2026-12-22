@@ -4,7 +4,7 @@
 
 - ทีมผู้ตรวจ: T18 (ผู้นำการตรวจและผู้อ่าน: นายวีรวัชร์ สุประดิษฐ์พงศ์ · ผู้บันทึก: นายชยานันท์ เพชรรักษ์)
 - SRS ที่ถูกตรวจ: `docs/srs/SRS-T19.pdf` ฉบับ 0.1 (13 ธ.ค. 2569) บน main commit `48ab679` หมายเหตุ: tag `srs-v1.0` ชี้ฉบับก่อนหน้า (8 ธ.ค. 2569) ทีม T18 ตรวจฉบับบน main ซึ่งเขียนใหม่จากแบบเสนอฉบับปรับปรุง
-- issue ที่ทีมผู้ตรวจส่งผลให้: [issue #1](https://github.com/queyyz/Virtual-Reality-Fire-Safety-Training-System/issues/1) "CP1 ผลการ inspection SRS ของ T18" (13 ธ.ค. 2569)
+- issue ที่ทีมผู้ตรวจส่งผลให้: [issue #1](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/1) "CP1 ผลการ inspection SRS ของ T18" (13 ธ.ค. 2569)
 - SRS ฉบับแก้: ฉบับ 1.1 (13 ธ.ค. 2569) tag `srs-v1.1`
 
 ## 2. การจัดการข้อบกพร่องทีละข้อ

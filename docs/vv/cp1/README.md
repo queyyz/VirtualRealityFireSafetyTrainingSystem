@@ -17,7 +17,7 @@
 | [review-received.md](review-received.md) | ข้อบกพร่อง 30 ข้อที่ทีม T18 พบใน SRS ของทีม T19 และการแก้ทีละข้อ (แก้แล้ว 30) พร้อมผลตรวจ AI รอบสองในหัวข้อ 4 (10 ข้อ ยืนยัน 7) |
 | SRS ฉบับแก้ | `docs/srs/SRS-T19.docx` และ `.pdf` ฉบับ 1.1 (13 ธ.ค. 2569) · tag `srs-v1.1` |
 
-- issue ที่ทีมผู้ตรวจเปิดให้ (ลิงก์): [T19 #1: CP1 ผลการ inspection SRS ของ T18](https://github.com/queyyz/Virtual-Reality-Fire-Safety-Training-System/issues/1)
+- issue ที่ทีมผู้ตรวจเปิดให้ (ลิงก์): [T19 #1: CP1 ผลการ inspection SRS ของ T18](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/1)
 - issue ที่ทีมเราเปิดให้ทีมที่เราตรวจ (ลิงก์): [T01 #3: ผลการตรวจจากทีม T19](https://github.com/Chanasorn179/aunqa-p1p2/issues/3) (ส่งผลแล้ว รอทีม T01 พิจารณา)
 
 ## 2. ผู้รับผิดชอบรายส่วน

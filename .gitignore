@@ -1,0 +1,19 @@
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Bb]uild/
+[Bb]uilds/
+*.apk
+*.aab
+
+# ข้อมูลผู้ทดลอง ห้ามอยู่ในคลัง (RULE-13, SRS DR-03, SDD ADR-05)
+*.jsonl
+[Ss]essions/
+[Ee]xports/
+*.csv
+
+# เครื่องมือตรวจเอกสาร
+node_modules/
