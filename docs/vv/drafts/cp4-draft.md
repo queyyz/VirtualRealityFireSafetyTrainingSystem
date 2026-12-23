@@ -153,7 +153,7 @@ NFR-04 (functional suitability) กำหนดว่าเหตุการณ
 | | 24 ธ.ค. | วันส่ง |
 | --- | --- | --- |
 | ข้อบกพร่องที่มี issue ÷ ทั้งหมด | 12 ÷ 13 | |
-| แก้และทดสอบซ้ำแล้ว | นอก Unity 12 (DEF-01 ถึง DEF-12) ใน Unity 0 | |
+| แก้และทดสอบซ้ำแล้ว | นอก Unity 12 (DEF-01 ถึง DEF-12) ใน Unity 0 (มี 4 เรื่องที่ผู้พัฒนาแจ้งว่าผ่านบนจอคอม รอหลักฐาน) | |
 
 รายละเอียดอยู่ใน[รายการข้อบกพร่อง](../defect-log.md) และ [GitHub Issues](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues?q=label%3Atype%3Adefect)
 
