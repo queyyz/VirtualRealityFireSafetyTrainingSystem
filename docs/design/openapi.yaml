@@ -1,0 +1,1672 @@
+openapi: "3.1.0"
+info:
+  title: VR Fire Safety Training System - สัญญาระหว่างโมดูล
+  version: "1.0.0"
+  description: "สัญญาการเรียกระหว่างชั้น XR & UI กับโมดูลใน VR App ตาม SDD ฉบับ 1.0 หัวข้อ 6.2 ไม่ใช่ API บนเครือข่าย ระบบไม่มีเซิร์ฟเวอร์และไม่เปิดพอร์ต (CON-03, DR-04)"
+servers:
+  - url: "/"
+    description: ภายในโปรเซสของแอปเดียวกัน ไม่มี host จริง
+x-usage: "1 operation คือ 1 เมธอดใน interface ของโมดูล (ชื่อ C# ขึ้นต้นด้วยตัวใหญ่) request และ response คืออาร์กิวเมนต์และค่าที่คืน เลขสถานะ HTTP ใช้จัดกลุ่มข้อผิดพลาดเท่านั้น x-roles ค่า app คือแอปเรียกเอง ผู้ใช้เรียกตรงไม่ได้"
+tags:
+  - name: lesson
+    description: F-01 บทเรียนและเลือกหน่วยฝึก
+  - name: firesim
+    description: F-02 ฝึกดับเพลิง
+  - name: evacuation
+    description: F-03 ฝึกอพยพและการเคลื่อนที่
+  - name: control
+    description: F-05 ควบคุมการฝึกและความสบาย
+  - name: record
+    description: F-04 บันทึก คะแนน และผลป้อนกลับ
+  - name: evaluation
+    description: F-06 รอบประเมินและส่งออกข้อมูล
+paths:
+  /lesson/listScenarios:
+    post:
+      operationId: listScenarios
+      tags: ["lesson"]
+      summary: แสดงรายการหน่วยฝึก L0 และ 7 ด่าน พร้อมบอกด่านที่เลือกไม่ได้
+      x-requirements: ["FR-01.03", "FR-01.05", "UI-02"]
+      x-roles: ["trainee", "evaluator"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["scenarios"]
+                properties:
+                  scenarios:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ScenarioSummary"
+  /lesson/startScenario:
+    post:
+      operationId: startScenario
+      tags: ["lesson"]
+      summary: เริ่มหน่วยฝึกที่เลือก ใช้กับการเริ่มใหม่ ฝึกซ้ำ และเปลี่ยนด่าน
+      x-requirements: ["FR-01.01", "FR-01.03", "FR-01.04", "FR-01.05", "FR-04.06", "FR-06.06"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["scenario_id", "training_run_id"]
+              properties:
+                scenario_id:
+                  oneOf:
+                    - $ref: "#/components/schemas/ScenarioId"
+                    - type: "null"
+                training_run_id:
+                  type: ["string", "null"]
+                  description: null ในการฝึกทั่วไป ระบบสร้างรหัสให้
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          description: SCENARIO_REQUIRED
+          x-error-codes: ["SCENARIO_REQUIRED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: SCENARIO_LOCKED
+          x-error-codes: ["SCENARIO_LOCKED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /lesson/recordL0Topic:
+    post:
+      operationId: recordL0Topic
+      tags: ["lesson"]
+      summary: บันทึกประเภทไฟที่ผู้ฝึกเปิดดูในบทเรียน L0
+      x-requirements: ["FR-01.01", "FR-01.02"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id", "fire_class"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+                fire_class:
+                  type: string
+                  enum: ["A", "B", "C", "K"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["viewed", "complete"]
+                properties:
+                  viewed:
+                    type: integer
+                    minimum: 0
+                    maximum: 4
+                  complete:
+                    type: boolean
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /lesson/finishLesson:
+    post:
+      operationId: finishLesson
+      tags: ["lesson"]
+      summary: จบบทเรียน L0 โดยไม่คิดคะแนน
+      x-requirements: ["FR-01.02"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Session"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /firesim/beginFireStage:
+    post:
+      operationId: beginFireStage
+      tags: ["firesim"]
+      summary: ตั้งระดับไฟเริ่มต้นและเริ่มจำลองด่าน F
+      x-requirements: ["FR-02.01"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/FireState"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /firesim/confirmExtinguisher:
+    post:
+      operationId: confirmExtinguisher
+      tags: ["firesim"]
+      summary: ยืนยันถังที่เลือก ครั้งแรกใช้คิดคะแนน ครั้งต่อไปบันทึกแยก
+      x-requirements: ["FR-02.03", "FR-02.04", "FR-02.14"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id", "extinguisher"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+                extinguisher:
+                  $ref: "#/components/schemas/ExtinguisherType"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["suitable", "first_choice"]
+                properties:
+                  suitable:
+                    type: boolean
+                  first_choice:
+                    type: boolean
+        "409":
+          description: SESSION_NOT_ACTIVE หรือ INVALID_TRANSITION
+          x-error-codes: ["SESSION_NOT_ACTIVE", "INVALID_TRANSITION"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /firesim/reportPassStep:
+    post:
+      operationId: reportPassStep
+      tags: ["firesim"]
+      summary: รายงานขั้น PASS ที่ทำ แล้วรับขั้นที่ข้าม
+      x-requirements: ["FR-02.05"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id", "step"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+                step:
+                  $ref: "#/components/schemas/PassStep"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["passed", "skipped"]
+                properties:
+                  passed:
+                    type: boolean
+                  skipped:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PassStep"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /firesim/setSpray:
+    post:
+      operationId: setSpray
+      tags: ["firesim"]
+      summary: เริ่ม เปลี่ยนจุดเล็ง หรือหยุดฉีด
+      x-requirements: ["FR-02.02", "FR-02.03", "FR-02.09", "FR-02.10", "FR-02.11", "FR-02.13"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id", "squeezing", "target"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+                squeezing:
+                  type: boolean
+                target:
+                  type: string
+                  enum: ["base", "fire", "none"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/FireState"
+        "409":
+          description: SESSION_NOT_ACTIVE หรือ INVALID_TRANSITION
+          x-error-codes: ["SESSION_NOT_ACTIVE", "INVALID_TRANSITION"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /firesim/getFireState:
+    post:
+      operationId: getFireState
+      tags: ["firesim"]
+      summary: อ่านระดับไฟ สารที่เหลือ และคำเตือนปัจจุบัน
+      x-requirements: ["FR-02.01", "FR-02.06", "FR-02.12"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/FireState"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /firesim/chooseEvacuate:
+    post:
+      operationId: chooseEvacuate
+      tags: ["firesim"]
+      summary: ผู้ฝึกเลือกอพยพ จบด่าน F แล้วไปด่าน E ปลายทาง
+      x-requirements: ["FR-02.08", "FR-04.07"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/StageEnd"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /firesim/chooseContinue:
+    post:
+      operationId: chooseContinue
+      tags: ["firesim"]
+      summary: ผู้ฝึกยืนยันดับไฟต่อหลังถูกเตือน จบด้วยสถานะยุติเพื่อความปลอดภัย
+      x-requirements: ["FR-02.07", "FR-04.07"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/StageEnd"
+        "409":
+          description: SESSION_NOT_ACTIVE หรือ INVALID_TRANSITION
+          x-error-codes: ["SESSION_NOT_ACTIVE", "INVALID_TRANSITION"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /evacuation/beginEvacuation:
+    post:
+      operationId: beginEvacuation
+      tags: ["evacuation"]
+      summary: เริ่มจับเวลาอพยพของด่าน E
+      x-requirements: ["FR-03.02"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/EvacuationState"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /evacuation/reportPosition:
+    post:
+      operationId: reportPosition
+      tags: ["evacuation"]
+      summary: รายงานตำแหน่งและโซน เพื่อตรวจข้อปฏิบัติ เวลา และจุดรวมพล
+      x-requirements: ["FR-03.01", "FR-03.02", "FR-03.03", "FR-03.04", "FR-03.05", "FR-03.07"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id", "zone_id", "x", "y", "z"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+                zone_id:
+                  type: string
+                x:
+                  type: number
+                y:
+                  type: number
+                  description: ความสูงศีรษะเป็นเมตร
+                z:
+                  type: number
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/EvacuationState"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /evacuation/useObject:
+    post:
+      operationId: useObject
+      tags: ["evacuation"]
+      summary: ใช้ประตู จุดแจ้งเหตุ ปุ่มลิฟต์ หรือวัตถุอื่นในรายการของฉาก
+      x-requirements: ["FR-03.03", "FR-03.06", "FR-03.08"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id", "object_id", "action"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+                object_id:
+                  type: string
+                action:
+                  type: string
+                  enum: ["open", "close", "press"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["accepted", "violation"]
+                properties:
+                  accepted:
+                    type: boolean
+                  violation:
+                    type: ["string", "null"]
+        "400":
+          description: VALIDATION_FAILED
+          x-error-codes: ["VALIDATION_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /control/pause:
+    post:
+      operationId: pause
+      tags: ["control"]
+      summary: พักการฝึกและหยุด SimulationClock
+      x-requirements: ["FR-05.01"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Session"
+        "409":
+          description: INVALID_TRANSITION
+          x-error-codes: ["INVALID_TRANSITION"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /control/resume:
+    post:
+      operationId: resume
+      tags: ["control"]
+      summary: ฝึกต่อและให้ SimulationClock เดินต่อ
+      x-requirements: ["FR-05.01"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Session"
+        "409":
+          description: INVALID_TRANSITION
+          x-error-codes: ["INVALID_TRANSITION"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /control/abort:
+    post:
+      operationId: abort
+      tags: ["control"]
+      summary: ยุติรอบฝึกโดยไม่ถามสาเหตุ
+      x-requirements: ["FR-05.02"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Session"
+        "409":
+          description: INVALID_TRANSITION
+          x-error-codes: ["INVALID_TRANSITION"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /control/setStopReason:
+    post:
+      operationId: setStopReason
+      tags: ["control"]
+      summary: ผู้ประเมินเลือกสาเหตุหลังผู้ฝึกยุติ ไม่บังคับ
+      x-requirements: ["FR-05.05", "DR-07"]
+      x-roles: ["evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id", "stop_reason"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+                stop_reason:
+                  $ref: "#/components/schemas/StopReason"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Session"
+        "409":
+          description: INVALID_TRANSITION
+          x-error-codes: ["INVALID_TRANSITION"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /control/setComfort:
+    post:
+      operationId: setComfort
+      tags: ["control"]
+      summary: ปรับความเร็ว มุมหมุน การลดขอบภาพ และเสียง
+      x-requirements: ["FR-05.03", "FR-05.04"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/ComfortSettings"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/ComfortSettings"
+        "400":
+          description: VALIDATION_FAILED
+          x-error-codes: ["VALIDATION_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /control/recoverSessions:
+    post:
+      operationId: recoverSessions
+      tags: ["control"]
+      summary: ปิดรอบที่ค้างจากการปิดแอปผิดปกติ เรียกครั้งเดียวเมื่อเปิดแอป
+      x-requirements: ["FR-05.06"]
+      x-roles: ["app"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["recovered", "damaged_lines"]
+                properties:
+                  recovered:
+                    type: array
+                    items:
+                      type: string
+                  damaged_lines:
+                    type: integer
+                    minimum: 0
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /record/createTrainingRun:
+    post:
+      operationId: createTrainingRun
+      tags: ["record"]
+      summary: สร้าง training_run_id และเชื่อมกับรหัสผู้ทดลองถ้ามี
+      x-requirements: ["FR-06.03", "FR-06.06"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["participant_id"]
+              properties:
+                participant_id:
+                  type: ["string", "null"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["training_run_id"]
+                properties:
+                  training_run_id:
+                    type: string
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /record/createSession:
+    post:
+      operationId: createSession
+      tags: ["record"]
+      summary: สร้างรอบฝึกใหม่สถานะ in_progress โดยไม่แตะรอบเดิม
+      x-requirements: ["FR-04.06", "FR-04.07"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["training_run_id", "scenario_id", "mode"]
+              properties:
+                training_run_id:
+                  type: string
+                scenario_id:
+                  $ref: "#/components/schemas/ScenarioId"
+                mode:
+                  $ref: "#/components/schemas/Mode"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Session"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /record/appendEvent:
+    post:
+      operationId: appendEvent
+      tags: ["record"]
+      summary: เขียนเหตุการณ์ 1 รายการต่อท้ายไฟล์แล้ว flush ทันที
+      x-requirements: ["FR-04.01", "FR-05.06"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/NewEvent"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/BehaviorEvent"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /record/finishSession:
+    post:
+      operationId: finishSession
+      tags: ["record"]
+      summary: กำหนดสถานะสุดท้าย คิดคะแนน และสร้างรอบด่าน E ถ้าต้องเชื่อม
+      x-requirements: ["FR-04.02", "FR-04.03", "FR-04.04", "FR-04.07", "FR-04.09", "FR-04.10"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id", "reason"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+                reason:
+                  $ref: "#/components/schemas/EndReason"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/StageEnd"
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: DATA_CORRUPT หรือ STORAGE_WRITE_FAILED
+          x-error-codes: ["DATA_CORRUPT", "STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /record/getResults:
+    post:
+      operationId: getResults
+      tags: ["record"]
+      summary: อ่านผลแยกด่านของชุดฝึก พร้อมข้อผิดพลาดและคำแนะนำ
+      x-requirements: ["FR-04.05", "UI-03"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["training_run_id"]
+              properties:
+                training_run_id:
+                  type: string
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["results"]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/StageResult"
+        "500":
+          description: DATA_CORRUPT
+          x-error-codes: ["DATA_CORRUPT"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /record/getHint:
+    post:
+      operationId: getHint
+      tags: ["record"]
+      summary: ขอคำแนะนำระหว่างฝึกเมื่อเกิดข้อผิดพลาดหรือไม่คืบหน้าเกิน 15 วินาที
+      x-requirements: ["FR-04.08"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["session_id"]
+              properties:
+                session_id:
+                  type: string
+                  pattern: "^S-[0-9A-Za-z-]{1,40}$"
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["hint"]
+                properties:
+                  hint:
+                    type: ["string", "null"]
+        "409":
+          description: SESSION_NOT_ACTIVE
+          x-error-codes: ["SESSION_NOT_ACTIVE"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /record/hasRecords:
+    post:
+      operationId: hasRecords
+      tags: ["record"]
+      summary: ตรวจว่ารหัสผู้ทดลองมีข้อมูลอยู่แล้วหรือไม่
+      x-requirements: ["FR-06.02"]
+      x-roles: ["app"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["participant_id"]
+              properties:
+                participant_id:
+                  type: string
+                  pattern: "^[A-Za-z0-9_-]{1,20}$"
+                  description: รหัสแทนชื่อ ห้ามใช้ชื่อจริง (DR-01) รูปแบบนี้เป็นค่าที่การออกแบบเสนอ
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["exists"]
+                properties:
+                  exists:
+                    type: boolean
+        "500":
+          description: DATA_CORRUPT
+          x-error-codes: ["DATA_CORRUPT"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /record/readSessions:
+    post:
+      operationId: readSessions
+      tags: ["record"]
+      summary: อ่านรอบฝึก เหตุการณ์ และคะแนนแบบอ่านอย่างเดียว
+      x-requirements: ["FR-06.04"]
+      x-roles: ["app"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["sessions", "events", "scores", "damaged_files"]
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Session"
+                  events:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BehaviorEvent"
+                  scores:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Score"
+                  damaged_files:
+                    type: integer
+                    minimum: 0
+        "500":
+          description: DATA_CORRUPT
+          x-error-codes: ["DATA_CORRUPT"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /evaluation/verifyPin:
+    post:
+      operationId: verifyPin
+      tags: ["evaluation"]
+      summary: ตรวจ PIN ผู้ประเมินแล้วเปิดเมนูผู้ประเมิน
+      x-requirements: ["FR-06.07"]
+      x-roles: ["evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["pin"]
+              properties:
+                pin:
+                  type: string
+                  pattern: "^[0-9]{6}$"
+                  writeOnly: true
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["ok"]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+        "401":
+          description: PIN_INVALID
+          x-error-codes: ["PIN_INVALID"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /evaluation/checkParticipant:
+    post:
+      operationId: checkParticipant
+      tags: ["evaluation"]
+      summary: ตรวจรหัสผู้ทดลองที่ป้อนและเตือนถ้ามีข้อมูลแล้ว
+      x-requirements: ["FR-06.01", "FR-06.02"]
+      x-roles: ["evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["participant_id"]
+              properties:
+                participant_id:
+                  type: string
+                  pattern: "^[A-Za-z0-9_-]{1,20}$"
+                  description: รหัสแทนชื่อ ห้ามใช้ชื่อจริง (DR-01) รูปแบบนี้เป็นค่าที่การออกแบบเสนอ
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["ok"]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+        "400":
+          description: VALIDATION_FAILED
+          x-error-codes: ["VALIDATION_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: PIN_REQUIRED
+          x-error-codes: ["PIN_REQUIRED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: PARTICIPANT_EXISTS
+          x-error-codes: ["PARTICIPANT_EXISTS"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /evaluation/confirmParticipant:
+    post:
+      operationId: confirmParticipant
+      tags: ["evaluation"]
+      summary: ผู้ทดลองยืนยันรหัส แล้วสร้างชุดฝึกของรอบประเมิน
+      x-requirements: ["FR-06.01", "FR-06.02", "FR-06.03", "DR-01", "DR-07"]
+      x-roles: ["trainee", "evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["participant_id", "confirmed_by_participant", "consent_checked"]
+              properties:
+                participant_id:
+                  type: string
+                  pattern: "^[A-Za-z0-9_-]{1,20}$"
+                  description: รหัสแทนชื่อ ห้ามใช้ชื่อจริง (DR-01) รูปแบบนี้เป็นค่าที่การออกแบบเสนอ
+                confirmed_by_participant:
+                  type: boolean
+                consent_checked:
+                  type: boolean
+                reuse_existing:
+                  type: boolean
+                  default: false
+                user_group:
+                  type: string
+                vr_experience:
+                  type: string
+                  enum: ["0", "1-5", "6+"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["training_run_id", "planned_scenarios"]
+                properties:
+                  training_run_id:
+                    type: string
+                  planned_scenarios:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ScenarioId"
+        "400":
+          description: CONSENT_NOT_CHECKED
+          x-error-codes: ["CONSENT_NOT_CHECKED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: PIN_REQUIRED
+          x-error-codes: ["PIN_REQUIRED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: PARTICIPANT_NOT_CONFIRMED หรือ PARTICIPANT_EXISTS
+          x-error-codes: ["PARTICIPANT_NOT_CONFIRMED", "PARTICIPANT_EXISTS"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: STORAGE_WRITE_FAILED
+          x-error-codes: ["STORAGE_WRITE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /evaluation/exportCsv:
+    post:
+      operationId: exportCsv
+      tags: ["evaluation"]
+      summary: ส่งออก CSV ใหม่ 1 ไฟล์ ตรวจแล้วจึงเปลี่ยนชื่อ
+      x-requirements: ["FR-06.04", "FR-06.05", "SI-01"]
+      x-roles: ["evaluator"]
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["file_name", "rows"]
+                properties:
+                  file_name:
+                    type: string
+                  rows:
+                    type: integer
+                    minimum: 0
+        "401":
+          description: PIN_REQUIRED
+          x-error-codes: ["PIN_REQUIRED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: DATA_CORRUPT หรือ EXPORT_FAILED
+          x-error-codes: ["DATA_CORRUPT", "EXPORT_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+  /evaluation/deleteParticipantData:
+    post:
+      operationId: deleteParticipantData
+      tags: ["evaluation"]
+      summary: ลบข้อมูลผู้ทดลองทั้งหมดในแว่นหลังยืนยันซ้ำ
+      x-requirements: ["FR-06.07", "DR-06"]
+      x-roles: ["evaluator"]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              additionalProperties: false
+              required: ["confirm"]
+              properties:
+                confirm:
+                  type: boolean
+                  const: true
+      responses:
+        "200":
+          description: สำเร็จ
+          content:
+            "application/json":
+              schema:
+                type: object
+                additionalProperties: false
+                required: ["deleted_files"]
+                properties:
+                  deleted_files:
+                    type: integer
+                    minimum: 0
+        "400":
+          description: VALIDATION_FAILED
+          x-error-codes: ["VALIDATION_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: PIN_REQUIRED
+          x-error-codes: ["PIN_REQUIRED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: DELETE_FAILED
+          x-error-codes: ["DELETE_FAILED"]
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    ScenarioId:
+      type: string
+      enum: ["L0", "F1", "F2", "F3", "F4", "E1", "E2", "E3"]
+    Mode:
+      type: string
+      enum: ["training", "evaluation"]
+    ExtinguisherType:
+      type: string
+      enum: ["water", "foam", "abc", "co2", "clean_agent", "wet_chemical"]
+    PassStep:
+      type: string
+      enum: ["pull", "aim", "squeeze", "sweep"]
+    SessionStatus:
+      type: string
+      enum: ["in_progress", "paused", "lesson_completed", "passed", "needs_practice", "safety_terminated", "aborted", "incomplete"]
+    StopReason:
+      type: string
+      enum: ["discomfort", "not_willing", "device_problem", "unspecified"]
+      description: discomfort เป็นข้อมูลสุขภาพ (DR-07)
+    EndReason:
+      type: string
+      enum: ["lesson_done", "fire_out", "evacuate", "continue_after_warning", "assembly", "time_over", "no_safe_exit", "aborted", "app_closed"]
+    ScenarioSummary:
+      type: object
+      additionalProperties: false
+      required: ["scenario_id", "location", "selectable"]
+      properties:
+        scenario_id:
+          $ref: "#/components/schemas/ScenarioId"
+        location:
+          type: string
+          enum: ["lesson", "classroom", "dormitory", "office"]
+        selectable:
+          type: boolean
+          description: เท็จเมื่อ expert_reviewed เป็นเท็จ
+    ComfortSettings:
+      type: object
+      additionalProperties: false
+      required: ["move_speed", "snap_turn", "vignette", "volume"]
+      properties:
+        move_speed:
+          type: number
+          enum: [1, 1.5, 2]
+          default: 1.5
+        snap_turn:
+          type: integer
+          enum: [30, 45]
+          default: 30
+        vignette:
+          type: boolean
+          default: true
+        volume:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: เสียงคำเตือนไม่ต่ำกว่า 50% ไม่ว่าตั้งค่าใด (FR-05.04)
+    Session:
+      type: object
+      additionalProperties: false
+      required: ["session_id", "training_run_id", "participant_id", "scenario_id", "mode", "start_time", "end_time", "paused_duration", "status", "stop_reason", "comfort_settings", "rule_version"]
+      properties:
+        session_id:
+          type: string
+        training_run_id:
+          type: string
+        participant_id:
+          type: ["string", "null"]
+        scenario_id:
+          $ref: "#/components/schemas/ScenarioId"
+        mode:
+          $ref: "#/components/schemas/Mode"
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: ["string", "null"]
+          format: date-time
+        paused_duration:
+          type: number
+          minimum: 0
+        status:
+          $ref: "#/components/schemas/SessionStatus"
+        stop_reason:
+          oneOf:
+            - $ref: "#/components/schemas/StopReason"
+            - type: "null"
+        comfort_settings:
+          $ref: "#/components/schemas/ComfortSettings"
+        rule_version:
+          type: string
+    NewEvent:
+      type: object
+      additionalProperties: false
+      required: ["session_id", "event_type"]
+      properties:
+        session_id:
+          type: string
+        event_type:
+          type: string
+        zone_id:
+          type: ["string", "null"]
+        object_id:
+          type: ["string", "null"]
+        step_id:
+          type: ["string", "null"]
+        result:
+          type: ["string", "null"]
+    BehaviorEvent:
+      type: object
+      additionalProperties: false
+      required: ["event_id", "session_id", "timestamp", "wall_time", "event_type", "zone_id", "object_id", "step_id", "result"]
+      properties:
+        event_id:
+          type: string
+        session_id:
+          type: string
+        timestamp:
+          type: number
+          minimum: 0
+          description: วินาทีจาก SimulationClock ไม่รวมเวลาพัก
+        wall_time:
+          type: string
+          format: date-time
+        event_type:
+          type: string
+        zone_id:
+          type: ["string", "null"]
+        object_id:
+          type: ["string", "null"]
+        step_id:
+          type: ["string", "null"]
+        result:
+          type: ["string", "null"]
+    ComponentScore:
+      type: object
+      additionalProperties: false
+      required: ["component_id", "weight", "passed", "applicable", "score"]
+      properties:
+        component_id:
+          type: string
+        weight:
+          type: number
+        passed:
+          type: integer
+          minimum: 0
+        applicable:
+          type: integer
+          minimum: 0
+        score:
+          type: ["number", "null"]
+          description: null แสดงเป็น N/A
+    Score:
+      type: object
+      additionalProperties: false
+      required: ["session_id", "component_scores", "applicable_weight", "total_score", "critical_error", "outcome", "feedback", "rule_version"]
+      properties:
+        session_id:
+          type: string
+        component_scores:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComponentScore"
+        applicable_weight:
+          type: number
+          minimum: 0
+          maximum: 100
+        total_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        critical_error:
+          type: boolean
+        outcome:
+          type: string
+          enum: ["passed", "needs_practice", "safety_terminated"]
+        feedback:
+          type: array
+          items:
+            type: string
+        rule_version:
+          type: string
+    FireState:
+      type: object
+      additionalProperties: false
+      required: ["level", "agent_seconds_left", "extinguished", "critical_error", "warning"]
+      properties:
+        level:
+          type: number
+          minimum: 0
+          maximum: 100
+        agent_seconds_left:
+          type: number
+          minimum: 0
+          maximum: 10
+        extinguished:
+          type: boolean
+        critical_error:
+          type: boolean
+        warning:
+          type: ["string", "null"]
+          enum: ["level_60", "agent_empty", "critical_error", "over_60_seconds", null]
+    EvacuationState:
+      type: object
+      additionalProperties: false
+      required: ["elapsed", "violations", "ended"]
+      properties:
+        elapsed:
+          type: number
+          minimum: 0
+          description: วินาที ไม่รวมเวลาพัก
+        violations:
+          type: array
+          items:
+            type: string
+        ended:
+          type: boolean
+    StageEnd:
+      type: object
+      additionalProperties: false
+      required: ["session", "next_session_id"]
+      properties:
+        session:
+          $ref: "#/components/schemas/Session"
+        next_session_id:
+          type: ["string", "null"]
+          description: รอบของด่าน E ปลายทางเมื่อจบด่าน F ด้วยการอพยพหรือดับไฟต่อหลังถูกเตือน
+    StageResult:
+      type: object
+      additionalProperties: false
+      required: ["session", "score", "status_reason", "errors"]
+      properties:
+        session:
+          $ref: "#/components/schemas/Session"
+        score:
+          oneOf:
+            - $ref: "#/components/schemas/Score"
+            - type: "null"
+        status_reason:
+          type: string
+        errors:
+          type: array
+          items:
+            type: string
+    Error:
+      type: object
+      additionalProperties: false
+      required: ["error"]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: ["code", "message"]
+          properties:
+            code:
+              type: string
+              enum: ["VALIDATION_FAILED", "SCENARIO_REQUIRED", "CONSENT_NOT_CHECKED", "PIN_REQUIRED", "PIN_INVALID", "SCENARIO_LOCKED", "PARTICIPANT_EXISTS", "PARTICIPANT_NOT_CONFIRMED", "SESSION_NOT_ACTIVE", "INVALID_TRANSITION", "DATA_CORRUPT", "STORAGE_WRITE_FAILED", "EXPORT_FAILED", "DELETE_FAILED"]
+            message:
+              type: string
+              description: ข้อความไทยสำหรับแสดงบนหน้าจอ
+            details:
+              type: object

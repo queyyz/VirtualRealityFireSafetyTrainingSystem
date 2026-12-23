@@ -17,3 +17,8 @@
 
 # เครื่องมือตรวจเอกสาร
 node_modules/
+
+# test build output
+tests/**/bin/
+tests/**/obj/
+tests/**/TestResults/

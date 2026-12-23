@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the Unity-free rule code from the private game repository. No game source is copied here. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(VRFS_CORE_DIR)/**/*.cs" LinkBase="Core" />
+  </ItemGroup>
+  <Target Name="CheckCoreDir" BeforeTargets="CoreCompile">
+    <Error Condition="'$(VRFS_CORE_DIR)' == '' Or !Exists('$(VRFS_CORE_DIR)/FireModel.cs')"
+           Text="Set VRFS_CORE_DIR to Assets/FireSafetyTraining/Scripts/Core of the game project. See tests/README.md." />
+  </Target>
+</Project>
