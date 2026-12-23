@@ -98,7 +98,7 @@ SRS 1.2 ออกเมื่อ 23 ธ.ค. เวลา 00:06 ส่วนโ�
 | มาตรการ | จับอะไรได้ | สถานะ |
 | --- | --- | --- |
 | ชุด SC-01 ถึง SC-33 เทียบคะแนน สถานะ และเวลาเตือน | ข้อบกพร่องทั้ง 3 เรื่อง หลังแก้ผ่านครบ แต่ยังไม่ตรวจลำดับเหตุการณ์ของด่าน F และการยุติกลางคัน | ทำแล้วใน [tests/integration](../../tests/integration/README.md) |
-| รัน unit และ integration test ใน CI ทุก pull request | โค้ดที่ไม่ตรงกฎก่อนรวม | ทั้งสองชุดอยู่ใน [PR #15](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/pull/15) รอรวมเข้า `main` |
+| รัน unit และ integration test ใน CI ทุก pull request | โค้ดที่ไม่ตรงกฎก่อนรวม | ทำแล้ว รวมเข้า `main` ใน [PR #15](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/pull/15) เมื่อ 24 ธ.ค. |
 | issue `type:change` ปิดได้เมื่อมีรายการ FR, ไฟล์โค้ด และ TC ที่กระทบครบ และแก้ครบทุกข้อ | สาเหตุราก | เสนอ เริ่มใช้กับการเปลี่ยน SRS ครั้งถัดไป |
 | ให้ทีมคู่รีวิวโค้ดระดับ 3 เทียบกับ SRS ฉบับล่าสุด | กฎที่ตกหล่นจากเทสต์ | อยู่ใน Master Test Plan แต่ยังไม่ได้ทำกับ `bf01425` |
 

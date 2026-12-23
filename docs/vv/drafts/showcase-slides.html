@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ร่างสไลด์ V&amp;V Showcase ทีม T19</title>
+<style>
+@font-face { font-family: Sarabun; src: url("../../../unity/Assets/Resources/Fonts/Sarabun-Regular.ttf"); }
+@page { size: 13.333in 7.5in; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Sarabun, sans-serif; color: #1c2430; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+section { width: 13.333in; height: 7.5in; padding: .7in .9in .8in; position: relative; break-after: page; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+section:last-child { break-after: auto; }
+h1 { font-size: 40px; line-height: 1.4; margin: 0 0 30px; max-width: 11in; }
+p, li, td, th { font-size: 25px; line-height: 1.55; }
+p { margin: 0 0 16px; }
+ul { margin: 0; padding-left: 30px; }
+li { margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 11px 16px 11px 0; border-bottom: 1px solid #cfd6de; vertical-align: top; }
+th { color: #566270; font-weight: normal; font-size: 21px; }
+.foot { position: absolute; left: .9in; right: .9in; bottom: .32in; display: flex; justify-content: space-between; font-size: 16px; color: #566270; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: .6in; }
+.big { font-size: 78px; line-height: 1.25; font-weight: bold; }
+.bad { color: #b3261e; }
+.good { color: #1b6e3c; }
+.note { color: #566270; font-size: 21px; margin-top: 24px; }
+.cover { background: #1c2430; color: #fff; justify-content: center; }
+.cover h1 { font-size: 54px; max-width: 10.5in; }
+.cover .foot, .cover .note { color: #c3ccd6; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+<h1>เกมฝึกดับเพลิงต้องไม่บอกว่า "ผ่าน"<br>เมื่อผู้ฝึกทำผิด</h1>
+<p>VR Fire Safety Training · ฝึกเลือกถัง ดับไฟขั้นต้น และอพยพ บน Meta Quest 2</p>
+<p class="note">ถ้าคะแนนผิด ผู้ฝึกอาจจำวิธีที่ผิดไปใช้ในเหตุจริง</p>
+<div class="foot"><span>ทีม T19 · ธนพล · ENGSE601</span><span>ร่าง 24 ธ.ค. 2569 · 1/7</span></div>
+</section>
+
+<section>
+<h1>เราทดสอบกฎความปลอดภัยและคะแนนหนักที่สุด</h1>
+<table>
+<tr><th>ความเสี่ยง</th><th>คะแนน</th><th>ทดสอบด้วย</th></tr>
+<tr><td>ผู้ฝึกไม่สบายหรือหยุดฝึกไม่ได้</td><td>9</td><td>system test บนแว่น</td></tr>
+<tr><td>สอนใช้ถังผิดประเภท</td><td>6</td><td>unit test 24 คู่ และผู้เชี่ยวชาญ</td></tr>
+<tr><td>บอกว่าผ่านทั้งที่ทำผิด</td><td>6</td><td>ชุดคะแนน 33 กรณี</td></tr>
+<tr><td>ไม่เตือนให้อพยพ</td><td>6</td><td>unit และ integration test</td></tr>
+<tr><td>ภาพกระตุกหรือแอปปิดเอง</td><td>6</td><td>วัด FPS 24 รอบบนแว่น</td></tr>
+</table>
+<p class="note">คะแนน = โอกาส × ผลกระทบ สูงสุด 9 แสดงเฉพาะ 5 จาก 9 เรื่อง</p>
+<div class="foot"><span>docs/vv/cp2/02-risk-register.md</span><span>ร่าง 24 ธ.ค. 2569 · 2/7</span></div>
+</section>
+
+<section>
+<h1>ชุดทดสอบพบว่าผู้ฝึกเข้าลิฟต์ตอนไฟไหม้แล้วยังผ่าน</h1>
+<div class="two">
+<div><p>เกมก่อนแก้</p><p class="big bad">85</p><p>ผลที่แสดง: ผ่าน</p></div>
+<div><p>ผลที่ถูกตาม SRS 1.3</p><p class="big good">70.59</p><p>ผลที่ต้องแสดง: ควรฝึกเพิ่ม</p></div>
+</div>
+<ul style="margin-top:26px">
+<li>ด่าน E3 กรณี SC-19: กดลิฟต์ แล้วค่อยลงบันได</li>
+<li>unit test ผ่านทั้งหมดที่รัน แต่ไม่มีข้อใดตรวจคะแนนของด่านนี้เมื่อทำผิด</li>
+<li>integration test จับได้ เพราะเริ่มจากเหตุการณ์แล้วให้เกมคิดคะแนนเอง</li>
+</ul>
+<div class="foot"><span>docs/vv/defect-log.md · DEF-05, DEF-07</span><span>ร่าง 24 ธ.ค. 2569 · 3/7</span></div>
+</section>
+
+<section>
+<h1>สาเหตุคือเราแก้ SRS แต่ไม่ได้แก้โค้ดตาม</h1>
+<ul>
+<li>เกมหักคะแนนคงที่ต่อข้อผิด ซึ่งตรงกับ SRS ฉบับ 1.1</li>
+<li>SRS ฉบับ 1.2 เปลี่ยนวิธีคิดคะแนนแล้ว</li>
+<li>issue ถูกปิดเมื่อแก้เอกสารเสร็จ โดยไม่มีงานแก้โค้ดคู่กัน</li>
+<li>ตอนนั้นยังไม่มีเทสต์ใน CI จึงไม่มีอะไรเตือน</li>
+</ul>
+<table style="margin-top:22px">
+<tr><th>การป้องกัน</th><th>สถานะ</th></tr>
+<tr><td>รัน unit และ integration test ทุก pull request</td><td>ใช้แล้ว</td></tr>
+<tr><td>ปิด issue เปลี่ยน SRS ได้เมื่อโค้ดและเทสต์แก้ครบ</td><td>เริ่มครั้งถัดไป</td></tr>
+</table>
+<div class="foot"><span>docs/vv/rca.md</span><span>ร่าง 24 ธ.ค. 2569 · 4/7</span></div>
+</section>
+
+<section>
+<h1>หลังแก้ เทสต์นอก Unity ผ่านครบ ยกเว้น 4 คู่ถังที่รอผู้เชี่ยวชาญ</h1>
+<table>
+<tr><th>รายการ</th><th>ก่อนแก้</th><th>หลังแก้</th></tr>
+<tr><td>unit test</td><td>96 จาก 100</td><td>118 จาก 122</td></tr>
+<tr><td>integration test นอก Unity</td><td>56 จาก 73</td><td>79 จาก 79</td></tr>
+<tr><td>ชุดคะแนนที่ผลตรง</td><td>17 จาก 30</td><td>30 จาก 30</td></tr>
+<tr><td>line coverage ของกฎระดับ 3</td><td>97.2%</td><td>94.7%</td></tr>
+<tr><td>ข้อบกพร่อง major</td><td>พบ 8</td><td>แก้ในโค้ด 8 ตรวจในแอป 0</td></tr>
+</table>
+<p class="note">จำนวนกรณีเพิ่มขึ้นเพราะเขียนเทสต์ให้โค้ดที่แก้ด้วย · ชุดคะแนนมี 33 กรณี อีก 3 กรณีต้องรันในแอป</p>
+<div class="foot"><span>docs/vv/drafts/cp4-draft.md</span><span>ร่าง 24 ธ.ค. 2569 · 5/7</span></div>
+</section>
+
+<section>
+<h1>เรายังไม่รู้ว่าเกมทำงานถูกบนแว่นหรือไม่</h1>
+<table>
+<tr><th>ยังไม่ได้ทดสอบ</th><th>ความเสี่ยงที่เหลือ</th></tr>
+<tr><td>system test บนแว่น 16 กรณี</td><td>หยุดฝึกไม่ได้ หรือเปลี่ยนด่านผิด</td></tr>
+<tr><td>FPS 24 รอบ และฝึกต่อเนื่อง 20 รอบ</td><td>ภาพกระตุก เวียนหัว หรือแอปปิดเอง</td></tr>
+<tr><td>เนื้อหาโดยผู้เชี่ยวชาญ</td><td>สอนวิธีที่ไม่ถูกต้อง</td></tr>
+<tr><td>UAT 8 สถานการณ์</td><td>ผู้ใช้จริงใช้ไม่เป็นหรือเข้าใจคำเตือนผิด</td></tr>
+</table>
+<p class="note">วันนำเสนอ: แทนหน้านี้ด้วยผลจริง และเหลือไว้เฉพาะเรื่องที่ยังไม่ได้ทดสอบ</p>
+<div class="foot"><span>docs/vv/drafts/cp5-draft.md ข้อ 6</span><span>ร่าง 24 ธ.ค. 2569 · 6/7</span></div>
+</section>
+
+<section>
+<h1>ข้อเสนอ ณ 24 ธ.ค.: ยังไม่ควรใช้กับผู้ทดลอง</h1>
+<p class="big bad">No-go</p>
+<p>ผ่านเกณฑ์จบ 2 จาก 11 ข้อ: ไม่มีข้อบกพร่อง critical และ coverage เกิน 90%</p>
+<ul>
+<li>จะเปลี่ยนเป็น go เมื่อผ่าน X-01 ถึง X-11 ครบ</li>
+<li>ผลนำร่องต้องเป็น "ยอมรับ"</li>
+<li>ต้องได้รับความเห็นชอบด้านจริยธรรม ความยินยอม และพื้นที่ครบ</li>
+</ul>
+<p class="note">กฎนี้ตั้งไว้ก่อนเห็นผล · วันนำเสนอ: แก้ให้ตรงกับข้อเสนอใน CP5</p>
+<div class="foot"><span>docs/vv/drafts/cp5-draft.md ข้อ 4.1 และ 7</span><span>ร่าง 24 ธ.ค. 2569 · 7/7</span></div>
+</section>
+
+</body>
+</html>

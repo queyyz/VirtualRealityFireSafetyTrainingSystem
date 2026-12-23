@@ -253,7 +253,7 @@ adb install -r .\<ไฟล์>.apk
 | Integration test (D13) | [`tests/integration/`](tests/integration/README.md) · [`docs/vv/defect-log.md`](docs/vv/defect-log.md) | 79 กรณี รันนอก Unity (24 ธ.ค. 2569) |
 | แผนทดสอบระบบและ UAT (D14) | [`docs/vv/system-test-plan.md`](docs/vv/system-test-plan.md) · [`docs/vv/uat-plan.md`](docs/vv/uat-plan.md) | แผนฉบับ 1.0 ยังไม่ได้รัน และยังไม่ยืนยันวันนัด |
 | วิเคราะห์สาเหตุ (D16) | [`docs/vv/rca.md`](docs/vv/rca.md) | ฉบับแรก ต้องปรับหลัง system test |
-| ร่างรายงาน CP4, CP5 และ Showcase | [`cp4-draft.md`](docs/vv/drafts/cp4-draft.md) · [`cp5-draft.md`](docs/vv/drafts/cp5-draft.md) · [`showcase-draft.md`](docs/vv/drafts/showcase-draft.md) · [แบบบันทึกผล](docs/vv/drafts/test-record-forms.md) | ร่าง รอผลบนแว่นและผล UAT |
+| ร่างรายงาน CP4, CP5 และ Showcase | [`cp4-draft.md`](docs/vv/drafts/cp4-draft.md) · [`cp5-draft.md`](docs/vv/drafts/cp5-draft.md) · [`showcase-draft.md`](docs/vv/drafts/showcase-draft.md) ([สไลด์](docs/vv/drafts/showcase-slides-draft.pdf)) · [แบบบันทึกผล](docs/vv/drafts/test-record-forms.md) | ร่าง รอผลบนแว่นและผล UAT |
 | ร่าง SDD ฉบับ 1.1 (D08-C) | [`docs/design/drafts/`](docs/design/drafts/sdd-1.1-draft.md) | ร่าง รอผลตรวจแบบจากทีมอื่น |
 
 ### 4.1 เอกสารอ้างอิงหลัก
