@@ -17,7 +17,7 @@
 | minor | 4 (DEF-08 – 10, 12) | 1 (DEF-03) | 5 |
 | **รวม** | **9** | **3** | **12** |
 
-ตารางนี้นับเฉพาะซอฟต์แวร์ ข้อบกพร่องของเอกสารมี 1 เรื่อง คือ issue [#6](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/6)
+ตารางนี้นับเฉพาะซอฟต์แวร์ ข้อบกพร่องของเอกสารมี 1 เรื่อง คือ issue [#6](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/6) ซึ่งแก้ใน SRS 1.3 และปิดแล้ว
 
 ### แนวโน้มรายสัปดาห์
 
