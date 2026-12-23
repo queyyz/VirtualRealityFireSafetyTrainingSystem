@@ -13,6 +13,7 @@ namespace VRFireSafety.Core
     /// </summary>
     public static class CsvExport
     {
+        /// <summary>One row per session with the score details, next to the event file of the SDD.</summary>
         public static readonly string[] SessionColumns =
         {
             "session_id", "training_run_id", "participant_id", "scenario_id", "mode", "start_time", "end_time",
@@ -20,10 +21,11 @@ namespace VRFireSafety.Core
             "total_score", "critical_error", "outcome", "feedback", "rule_version"
         };
 
+        /// <summary>SDD table 6: one row per event (FR-06.04).</summary>
         public static readonly string[] EventColumns =
         {
-            "event_id", "session_id", "timestamp", "wall_time", "event_type", "zone_id", "object_id", "step_id", "result",
-            "participant_id", "training_run_id", "status", "total_score", "rule_version"
+            "participant_id", "training_run_id", "session_id", "scenario_id", "mode", "event_id", "timestamp", "event_type",
+            "zone_id", "object_id", "step_id", "result", "status", "stop_reason", "total_score", "rule_version"
         };
 
         public static string Escape(string value)
@@ -39,15 +41,46 @@ namespace VRFireSafety.Core
             return "\"" + value.Replace("\"", "\"\"") + "\"";
         }
 
+        /// <summary>A number, or a position "x;y;z": neither can run as a formula.</summary>
         private static bool IsNumber(string value)
         {
-            double d;
-            return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out d);
+            foreach (string part in value.Split(';'))
+            {
+                double d;
+                if (!double.TryParse(part, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out d)) return false;
+            }
+            return true;
         }
 
         private static string Num(double d)
         {
             return d.ToString("0.###", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Not rounded; empty when there is no score.</summary>
+        private static string Score(SessionRecord s, double value)
+        {
+            return s.has_score ? value.ToString("R", CultureInfo.InvariantCulture) : "";
+        }
+
+        /// <summary>For example "move_speed=1.5;snap_turn=30;vignette=true;volume=80".</summary>
+        private static string Comfort(ComfortSettings c)
+        {
+            if (c == null) return "";
+            return "move_speed=" + Num(c.move_speed) + ";snap_turn=" + c.snap_turn.ToString(CultureInfo.InvariantCulture) +
+                   ";vignette=" + (c.vignette ? "true" : "false") + ";volume=" + c.volume.ToString(CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>For example "assess=20/20;equipment=N/A".</summary>
+        public static string Components(IEnumerable<ComponentScore> components)
+        {
+            var sb = new StringBuilder();
+            foreach (var c in components)
+            {
+                if (sb.Length > 0) sb.Append(';');
+                sb.Append(c.component_id).Append('=').Append(c.applicable == 0 ? "N/A" : Num(c.score) + "/" + Num(c.weight));
+            }
+            return sb.ToString();
         }
 
         public static string BuildSessionsCsv(IEnumerable<SessionRecord> sessions)
@@ -59,8 +92,9 @@ namespace VRFireSafety.Core
                 string[] row =
                 {
                     s.session_id, s.training_run_id, s.participant_id, s.scenario_id, s.mode, s.start_time, s.end_time,
-                    Num(s.paused_duration), s.status, s.stop_reason, s.comfort_settings, s.component_scores, s.applicable_weight,
-                    s.total_score, s.critical_error ? "true" : "false", s.outcome, s.feedback, s.rule_version
+                    Num(s.paused_duration), s.status, s.stop_reason, Comfort(s.comfort_settings), s.has_score ? Components(s.component_scores) : "",
+                    Score(s, s.applicable_weight), Score(s, s.total_score), s.critical_error ? "true" : "false", s.outcome,
+                    string.Join(" | ", s.feedback.ToArray()), s.rule_version
                 };
                 AppendRow(sb, row);
             }
@@ -78,8 +112,8 @@ namespace VRFireSafety.Core
                 {
                     string[] row =
                     {
-                        e.event_id, e.session_id, Num(e.timestamp), e.wall_time, e.event_type, e.zone_id, e.object_id, e.step_id, e.result,
-                        s.participant_id, s.training_run_id, s.status, s.total_score, s.rule_version
+                        s.participant_id, s.training_run_id, e.session_id, s.scenario_id, s.mode, e.event_id, Num(e.timestamp), e.event_type,
+                        e.zone_id, e.object_id, e.step_id, e.result, s.status, s.stop_reason, Score(s, s.total_score), s.rule_version
                     };
                     AppendRow(sb, row);
                 }

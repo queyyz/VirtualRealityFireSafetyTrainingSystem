@@ -1,5 +1,5 @@
-using System.Globalization;
 using UnityEngine;
+using RuleCore = VRFireSafety.Core;
 
 namespace FireSafetyTraining
 {
@@ -49,11 +49,10 @@ namespace FireSafetyTraining
             AudioListener.volume = Volume / 100f;
         }
 
-        /// <summary>Text stored in the session record.</summary>
-        public static string Summary()
+        /// <summary>The settings as they are stored in the session record.</summary>
+        public static RuleCore.ComfortSettings ToRecord()
         {
-            return "speed=" + Speed.ToString("0.0", CultureInfo.InvariantCulture) + ";turn=" + TurnDegrees +
-                   ";vignette=" + (Vignette ? "on" : "off") + ";volume=" + Volume;
+            return new RuleCore.ComfortSettings { move_speed = Speed, snap_turn = TurnDegrees, vignette = Vignette, volume = Volume };
         }
 
         private static void Save(string key, int value)

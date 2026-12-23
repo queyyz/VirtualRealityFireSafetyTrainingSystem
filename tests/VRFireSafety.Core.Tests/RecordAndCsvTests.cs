@@ -11,7 +11,7 @@ namespace VRFireSafety.Tests
     {
         private static SessionRecord Record()
         {
-            var r = new SessionRecord { session_id = "S-1", training_run_id = "R-1", participant_id = "P07", scenario_id = "F1", mode = "evaluation", status = "passed", total_score = "95", feedback = "ไฟ, ควัน", rule_version = "0.1-draft" };
+            var r = new SessionRecord { session_id = "S-1", training_run_id = "R-1", participant_id = "P07", scenario_id = "F1", mode = "evaluation", status = "passed", has_score = true, total_score = 79.96, feedback = new System.Collections.Generic.List<string> { "ไฟ, ควัน" }, rule_version = "0.1-draft" };
             var log = new BehaviorLog(r.session_id, r.events);
             log.Add(0, "session_started", null, null, null, null);
             log.Add(3.14159, "alarm_pressed", "room", "alarm_1", null, "ok");
@@ -42,20 +42,34 @@ namespace VRFireSafety.Tests
         [TestCase("=SUM(A1)", "'=SUM(A1)", TestName = "TC-17-04")]
         [TestCase("-5", "-5", TestName = "TC-17-05")]
         [TestCase(null, "", TestName = "TC-17-06")]
+        [TestCase("-1.5;0;-2", "-1.5;0;-2", TestName = "TC-17-09")]
+        [TestCase("-1;=A1", "'-1;=A1", TestName = "TC-17-10")]
         public void Escape(string value, string expected)
         {
             Assert.That(CsvExport.Escape(value), Is.EqualTo(expected));
+        }
+
+        [TestCase(ExtinguisherType.Water, "water", TestName = "TC-17-11")]
+        [TestCase(ExtinguisherType.Foam, "foam", TestName = "TC-17-12")]
+        [TestCase(ExtinguisherType.DryChemicalABC, "abc", TestName = "TC-17-13")]
+        [TestCase(ExtinguisherType.CO2, "co2", TestName = "TC-17-14")]
+        [TestCase(ExtinguisherType.CleanAgent, "clean_agent", TestName = "TC-17-15")]
+        [TestCase(ExtinguisherType.WetChemical, "wet_chemical", TestName = "TC-17-16")]
+        public void ExtinguisherCode(ExtinguisherType type, string code)
+        {
+            Assert.That(ExtinguisherRules.Code(type), Is.EqualTo(code));
         }
 
         [TestCase(TestName = "TC-17-07")]
         public void SessionsCsv_HasOneRowPerSessionAndEmptyScoreStaysEmpty()
         {
             var a = Record();
-            var b = new SessionRecord { session_id = "S-2", total_score = "", critical_error = true };
+            var b = new SessionRecord { session_id = "S-2", critical_error = true };
             b.events = null;
             var lines = CsvExport.BuildSessionsCsv(new[] { a, b }).Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
             Assert.That(lines, Has.Length.EqualTo(3));
             Assert.That(lines[1], Does.Contain("\"ไฟ, ควัน\""));
+            Assert.That(lines[1], Does.Contain(",79.96,"), "the raw score, not 80.0");
             Assert.That(lines[2].Split(','), Has.Length.EqualTo(CsvExport.SessionColumns.Length));
             Assert.That(lines[2].Split(',')[Array.IndexOf(CsvExport.SessionColumns, "total_score")], Is.Empty);
             Assert.That(CsvExport.BuildEventsCsv(new[] { a, b }).Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries), Has.Length.EqualTo(3));

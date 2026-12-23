@@ -7,7 +7,7 @@ namespace VRFireSafety.Tests
     /// <summary>TC-10 and TC-25: score, boundaries and status (FR-04.02 to FR-04.04, FR-04.09, FR-04.10).</summary>
     public class ScoringTests
     {
-        private static readonly ItemResult P = ItemResult.Passed, X = ItemResult.Failed, N = ItemResult.NotApplicable;
+        private const ItemResult P = ItemResult.Passed, X = ItemResult.Failed, N = ItemResult.NotApplicable;
 
         /// <summary>Builds a sheet straight from the SRS weights and item counts, e.g. "15:P 30:PXP".</summary>
         private static ScoreSheet Sheet(string spec)
@@ -134,6 +134,32 @@ namespace VRFireSafety.Tests
             Assert.That(ScoreCalculator.Compute(s, new StageEndState()).Feedback, Does.Contain(item.FailFeedback));
         }
 
+        [TestCase(FireStageEnd.Extinguished, N, P, X, TestName = "TC-10-33")]
+        [TestCase(FireStageEnd.EvacuatedByChoice, N, P, N, TestName = "TC-10-34")]
+        [TestCase(FireStageEnd.EvacuatedAfterWarning, P, P, N, TestName = "TC-10-35")]
+        [TestCase(FireStageEnd.ContinuedAfterWarning, X, X, N, TestName = "TC-10-36")]
+        public void FireStageEnd_SettlesTheItemsLeft(FireStageEnd how, ItemResult warning, ItemResult decision, ItemResult untouchedSteps)
+        {
+            var s = StageScoring.CreateFireSheet();
+            StageEndState end = StageScoring.FinishFireStage(s, new PassSequence(), how, false);
+            Assert.That(s.Find(StageScoring.ItemHeedWarning).Result, Is.EqualTo(warning));
+            Assert.That(s.Find(StageScoring.ItemSafeDecision).Result, Is.EqualTo(decision));
+            foreach (PassStep step in System.Enum.GetValues(typeof(PassStep)))
+                Assert.That(s.Find(PassSequence.ItemId(step)).Result, Is.EqualTo(untouchedSteps), step.ToString());
+            Assert.That(end.GoalsMet, Is.EqualTo(how != FireStageEnd.ContinuedAfterWarning));
+            Assert.That(end.SafetyTerminated, Is.EqualTo(how == FireStageEnd.ContinuedAfterWarning));
+        }
+
+        [TestCase(SessionOutcome.Pass, "passed", TestName = "TC-10-37")]
+        [TestCase(SessionOutcome.NeedsPractice, "needs_practice", TestName = "TC-10-38")]
+        [TestCase(SessionOutcome.SafetyTermination, "safety_terminated", TestName = "TC-10-39")]
+        [TestCase(SessionOutcome.Aborted, "aborted", TestName = "TC-10-40")]
+        [TestCase(SessionOutcome.Incomplete, "incomplete", TestName = "TC-10-41")]
+        public void StatusCode_IsTheDocumentedOne(SessionOutcome outcome, string code)
+        {
+            Assert.That(ScoreCalculator.StatusCode(outcome), Is.EqualTo(code));
+        }
+
         [TestCase(TestName = "TC-25-02")]
         public void SameMistakeTwice_LosesPointsOnce()
         {
@@ -151,7 +177,7 @@ namespace VRFireSafety.Tests
             var s = Sheet("20:P 80:.");
             s.MarkPendingNotApplicable("c1");
             s.MarkPendingNotApplicable("missing");
-            Assert.That(s.ComponentSummary(), Is.EqualTo("c0=20/20;c1=N/A"));
+            Assert.That(CsvExport.Components(s.ToRecord()), Is.EqualTo("c0=20/20;c1=N/A"));
             Assert.That(s.FindComponent("c1").Earned, Is.EqualTo(0));
             Assert.That(() => s.SetOnce("missing", P), Throws.ArgumentException);
             Assert.That(s.IsPending("missing"), Is.False);

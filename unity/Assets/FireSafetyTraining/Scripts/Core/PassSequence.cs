@@ -71,7 +71,13 @@ namespace VRFireSafety.Core
 
         public static string ItemId(PassStep step)
         {
-            return "pass_" + step.ToString().ToLowerInvariant();
+            return "pass_" + Code(step);
+        }
+
+        /// <summary>The step as it is logged (step_id).</summary>
+        public static string Code(PassStep step)
+        {
+            return step.ToString().ToLowerInvariant();
         }
     }
 }

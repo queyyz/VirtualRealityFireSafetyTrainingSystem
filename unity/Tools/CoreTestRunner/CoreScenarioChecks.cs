@@ -38,10 +38,10 @@ namespace VRFireSafety.Tests
             Add(list, "Score_ItemLosesPointsOnce", Score_ItemLosesPointsOnce);
             Add(list, "Csv_EscapingAndEmptyScore", Csv_EscapingAndEmptyScore);
             Add(list, "Csv_AtomicWriteKeepsOldFileOnFailure", Csv_AtomicWriteKeepsOldFileOnFailure);
-            Add(list, "Fire_EmptyWarningWaitsForTheLastSuitable", Fire_EmptyWarningWaitsForTheLastSuitable);
+            Add(list, "Fire_EmptyExtinguisherWarnsAtOnce", Fire_EmptyExtinguisherWarnsAtOnce);
             Add(list, "Catalog_PlacesChainsAndLock", Catalog_PlacesChainsAndLock);
             Add(list, "Evac_PerfectRunIs100", Evac_PerfectRunIs100);
-            Add(list, "Evac_MistakesLoseTheProposedPoints", Evac_MistakesLoseTheProposedPoints);
+            Add(list, "Evac_MistakesShareTheWeight", Evac_MistakesShareTheWeight);
             Add(list, "Evac_LiftAndReturnInOffice", Evac_LiftAndReturnInOffice);
             Add(list, "Evac_WarningThenFireStopsTheStage", Evac_WarningThenFireStopsTheStage);
             Add(list, "Evac_LateArrivalAndTimeCap", Evac_LateArrivalAndTimeCap);
@@ -55,24 +55,12 @@ namespace VRFireSafety.Tests
 
         // ---------- training program (FR-01, FR-02.06, FR-03, FR-04.10) ----------
 
-        private static void Fire_EmptyWarningWaitsForTheLastSuitable()
+        private static void Fire_EmptyExtinguisherWarnsAtOnce()
         {
             var m = Model(FireClass.K, ExtinguisherType.DryChemicalABC);
-            m.SetAvailable(new[] { ExtinguisherType.WetChemical, ExtinguisherType.DryChemicalABC, ExtinguisherType.Water });
-            EvacuationReason seen = EvacuationReason.None;
-            for (int i = 0; i < 11; i++)
-            {
-                var r = m.Tick(1, true, false, false);
-                if (r.NewWarning != EvacuationReason.None) seen = r.NewWarning;
-            }
-            True(seen == EvacuationReason.None, "an empty unsuitable extinguisher does not warn, was " + seen);
-            m.EquipExtinguisher(ExtinguisherType.WetChemical);
-            for (int i = 0; i < 11; i++)
-            {
-                var r = m.Tick(1, true, false, false);
-                if (r.NewWarning != EvacuationReason.None) seen = r.NewWarning;
-            }
-            True(seen == EvacuationReason.AgentEmpty, "last suitable one empty warns, was " + seen);
+            for (int i = 0; i < 9; i++)
+                True(m.Tick(1, true, false, false).NewWarning == EvacuationReason.None, "no warning while agent is left");
+            True(m.Tick(1, true, false, false).NewWarning == EvacuationReason.AgentEmpty, "the extinguisher in use is empty (FR-02.06)");
         }
 
         private static void Catalog_PlacesChainsAndLock()
@@ -122,7 +110,7 @@ namespace VRFireSafety.Tests
                 t.Tick(1, InRoom());
                 t.RaiseAlarm();
                 var smoke = InCorridor();
-                smoke.InSmoke = true;
+                smoke.InSmoke = id != "E1"; // E1 must be left without walking into smoke (FR-04.04)
                 t.Tick(5, smoke);
                 True(t.Tick(5, Outside()) == EvacuationEnd.Arrived, id + " arrived");
                 Near(100, ScoreOf(t).RawTotal, id + " score");
@@ -130,9 +118,10 @@ namespace VRFireSafety.Tests
             }
         }
 
-        private static void Evac_MistakesLoseTheProposedPoints()
+        private static void Evac_MistakesShareTheWeight()
         {
-            // E2: no alarm (-15), upstairs twice (one item, -10), restroom (-10), standing in smoke (-15).
+            // E2: no alarm (0 of 15), upstairs twice and restroom (1 of 3 items, 10 of 30), standing in smoke (0 of 25), goal 15.
+            // No fire warning was given, so its weight of 15 is left out.
             var t = new EvacuationTracker("E2", 60, false, null);
             t.Tick(1, InRoom());
             t.Tick(1, InCorridor());
@@ -143,9 +132,10 @@ namespace VRFireSafety.Tests
             var smoke = InCorridor(); smoke.InSmoke = true; smoke.IsLow = false;
             t.Tick(1, smoke); t.Tick(1, smoke); t.Tick(1, smoke);
             t.Tick(1, Outside());
-            Near(50, ScoreOf(t).RawTotal, "E2 with four mistakes");
+            const double expected = 100.0 * 25 / 85;
+            Near(expected, ScoreOf(t).RawTotal, "E2 with four mistakes");
             t.RaiseAlarm();
-            Near(50, ScoreOf(t).RawTotal, "a late alarm does not count");
+            Near(expected, ScoreOf(t).RawTotal, "a late alarm does not count");
         }
 
         private static void Evac_LiftAndReturnInOffice()
@@ -159,7 +149,8 @@ namespace VRFireSafety.Tests
             var lift = InCorridor(); lift.InElevator = true;
             t.Tick(1, lift);
             t.Tick(1, Outside());
-            Near(75, ScoreOf(t).RawTotal, "return -10, lift -15");
+            Near(100.0 * 45 / 85, ScoreOf(t).RawTotal, "15 + half of 30 + 0 of 25 + 15, no warning");
+            True(!t.BuildEndState().GoalsMet, "the lift cannot reach the goal of E3");
         }
 
         private static void Evac_WarningThenFireStopsTheStage()
@@ -183,7 +174,8 @@ namespace VRFireSafety.Tests
             late.Tick(1, InRoom());
             late.Tick(20, InCorridor());
             late.Tick(1, Outside());
-            Near(80, ScoreOf(late).RawTotal, "late loses the goal only: 60 of 75, the smoke item was never met");
+            Near(75, ScoreOf(late).RawTotal, "late loses the goal only: 45 of 60, no smoke and no warning on the way");
+            True(!late.BuildEndState().GoalsMet, "E1 must be left within the reference time");
 
             var cap = new EvacuationTracker("E1", 10, true, null);
             for (int i = 0; i < 300; i++) True(cap.Tick(1, InRoom()) == EvacuationEnd.None, "exactly 300 s is allowed");
@@ -502,7 +494,7 @@ namespace VRFireSafety.Tests
             var res = ScoreCalculator.Compute(sheet, new StageEndState { GoalsMet = true });
             Near(60, res.ApplicableWeight, "applicable weight");
             Near(100, res.RawTotal, "100 on the measured parts");
-            True(sheet.ComponentSummary().Contains("equipment=N/A"), "N/A shown");
+            True(CsvExport.Components(sheet.ToRecord()).Contains("equipment=N/A"), "N/A shown");
         }
 
         private static ScoreResult TwoPart(double passedWeight, double failedWeight, StageEndState end)
@@ -581,8 +573,11 @@ namespace VRFireSafety.Tests
             True(CsvExport.Escape("say \"hi\"") == "\"say \"\"hi\"\"\"", "quotes doubled");
             True(CsvExport.Escape("=SUM(A1)") == "'=SUM(A1)", "formula guarded");
             True(CsvExport.Escape("-5") == "-5", "negative number kept");
+            True(CsvExport.Escape("-10.0;0.0;-2.0") == "-10.0;0.0;-2.0", "position kept");
+            True(CsvExport.Escape("-1;=A1") == "'-1;=A1", "not every part is a number");
 
-            var rec = new SessionRecord { session_id = "S-1", scenario_id = "F1", total_score = "", feedback = "ไฟ, ควัน" };
+            var rec = new SessionRecord { session_id = "S-1", scenario_id = "F1" };
+            rec.feedback.Add("ไฟ, ควัน");
             rec.events.Add(new BehaviorEvent { event_id = "S-1-0001", session_id = "S-1", event_type = "alarm" });
             string sessions = CsvExport.BuildSessionsCsv(new[] { rec });
             string[] lines = sessions.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);

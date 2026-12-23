@@ -1,32 +1,51 @@
 # รายการข้อบกพร่อง
 
-ทีม T19 · ปรับปรุง 23 ธ.ค. 2569 · ผู้บันทึก: ธนพล
+ทีม T19 · ปรับปรุง 24 ธ.ค. 2569 · ผู้บันทึก: ธนพล
 
-พบจากการทดสอบต้นแบบในคลังซอร์สโค้ดส่วนตัว ความรุนแรงใช้นิยามใน [Master Test Plan](cp2/01-master-test-plan.md) ข้อ 5 และเป็นค่าที่ผู้ทดสอบเสนอ
+พบจากการทดสอบต้นแบบ commit ก่อน 24 ธ.ค. 2569 อยู่ในคลังซอร์สโค้ดส่วนตัว หลังจากนั้นอยู่ใน repository นี้ ความรุนแรงใช้นิยามใน [Master Test Plan](cp2/01-master-test-plan.md) ข้อ 5 และเป็นค่าที่ผู้ทดสอบเสนอ
 
 | รหัส | เรื่อง | ความรุนแรง | พบที่ commit | สถานะ | issue |
 | --- | --- | --- | --- | --- | --- |
 | DEF-01 | ถังที่ได้ผลครึ่งเดียวไม่ทำงานตาม FR-02.13 | major | `68d56a0` | แก้แล้วใน `55cbd75` รอตรวจใน Unity | [#25](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/25) |
 | DEF-02 | แบบคะแนนด่านอพยพไม่แยกตามด่าน | major | `68d56a0` | แก้แล้วใน `55cbd75` รอตรวจใน Unity | [#26](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/26) |
 | DEF-03 | events.csv ขาด 5 คอลัมน์ | minor | `68d56a0` | แก้แล้วใน `55cbd75` รอตรวจใน Unity | [#27](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/27) |
-| DEF-04 | ถังหมดแล้วไม่เตือนให้อพยพ | major | `b707c49` | เปิดอยู่ | [#16](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/16) |
-| DEF-05 | ทำผิดในด่านอพยพถูกหักน้อยเกินไป จึงผ่านได้ | major | `b707c49` | เปิดอยู่ | [#17](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/17) |
-| DEF-06 | หัวข้อคำเตือนได้คะแนนเต็มทั้งที่ไม่มีคำเตือน | major | `b707c49` | เปิดอยู่ | [#18](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/18) |
-| DEF-07 | ผ่านด่าน E1 และ E3 ได้ทั้งที่ไม่บรรลุเป้าหมาย | major | `b707c49` | เปิดอยู่ | [#19](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/19) |
-| DEF-08 | ไฟล์ส่งออกไม่ตรงแบบใน SDD | minor | `b707c49` | เปิดอยู่ | [#20](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/20) |
-| DEF-09 | บันทึกคะแนนและค่าความสบายเป็นข้อความ | minor | `b707c49` | เปิดอยู่ | [#21](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/21) |
-| DEF-10 | ค่า mode, status และ stop_reason ไม่ตรง SRS และ SDD | minor | `b707c49` | เปิดอยู่ จากการอ่านโค้ด | [#22](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/22) |
-| DEF-11 | ใช้ถังอันตรายแต่ฉีดไม่โดนไฟแล้วไม่เตือน | major | `b707c49` | เปิดอยู่ | [#23](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/23) |
-| DEF-12 | พิกัดติดลบใน events.csv มีเครื่องหมาย ' นำหน้า | minor | `b707c49` | เปิดอยู่ | [#24](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/24) |
+| DEF-04 | ถังหมดแล้วไม่เตือนให้อพยพ | major | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#16](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/16) |
+| DEF-05 | ทำผิดในด่านอพยพถูกหักน้อยเกินไป จึงผ่านได้ | major | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#17](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/17) |
+| DEF-06 | หัวข้อคำเตือนได้คะแนนเต็มทั้งที่ไม่มีคำเตือน | major | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#18](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/18) |
+| DEF-07 | ผ่านด่าน E1 และ E3 ได้ทั้งที่ไม่บรรลุเป้าหมาย | major | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#19](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/19) |
+| DEF-08 | ไฟล์ส่งออกไม่ตรงแบบใน SDD | minor | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#20](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/20) |
+| DEF-09 | บันทึกคะแนนและค่าความสบายเป็นข้อความ | minor | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#21](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/21) |
+| DEF-10 | ค่า mode, status และ stop_reason ไม่ตรง SRS และ SDD | minor | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#22](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/22) |
+| DEF-11 | ใช้ถังอันตรายแต่ฉีดไม่โดนไฟแล้วไม่เตือน | major | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#23](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/23) |
+| DEF-12 | พิกัดติดลบใน events.csv มีเครื่องหมาย ' นำหน้า | minor | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#24](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/24) |
+| DEF-13 | มีหน้าผลคั่นก่อนด่านอพยพ และกดออกได้ | major | `55d18f3` | แก้แล้วใน `7bebc17` รอตรวจใน Unity | ยังไม่ได้เปิด |
 
 รายละเอียดของ DEF-01 ถึง DEF-03 อยู่ใน[รายงาน CP3](cp3/02-unit-test-and-coverage.md) ข้อ 3 ส่วน DEF-04 และ DEF-08 เคยบันทึกไว้ท้ายข้อเดียวกันจากการอ่านโค้ด ตอนนี้มีเทสต์ยืนยันแล้ว
 
+"รอตรวจใน Unity" แปลว่าเทสต์นอก Unity ผ่านและโค้ดคอมไพล์กับ Unity 6000.3 ผ่าน แต่ยังไม่มีหลักฐานจากการเล่นในฉากจริง จึงยังไม่ปิด issue
+
+## ผลลองเล่นบนจอคอม
+
+ผู้พัฒนาแจ้งเมื่อ 24 ธ.ค. 2569 ว่าลองเล่น 4 รอบบนคอมพิวเตอร์อีกเครื่องและผ่านครบ **ยังไม่มีภาพหน้าจอหรือไฟล์ผลแนบ** และไม่ได้ใช้แว่น
+
+| รอบ | สิ่งที่ดู | เกี่ยวกับ | ผลที่แจ้ง |
+| --- | --- | --- | --- |
+| F1 → E1 | ไป E1 ทันที ควันไม่ถึงประตูห้อง และเห็นผลทั้งสองด่าน | DEF-13 | ผ่าน |
+| F3 | ฉีดน้ำไม่โดนไฟแล้วหยุดฉีดและเตือนทันที | DEF-11 | ผ่าน |
+| F2 | โฟมหมดแล้วเตือนให้อพยพทันที | DEF-04 | ผ่าน |
+| E3 | กดลิฟต์แล้วได้ผล "ควรฝึกเพิ่ม" | DEF-07 เฉพาะ E3 | ผ่าน |
+
+ข้อบกพร่องอื่นยังไม่ได้ดูในรอบนี้
+
 ## วิธีทำซ้ำ
 
-ทุกเรื่องยกเว้น DEF-10 และส่วนด่าน F ของ DEF-06 ทำซ้ำด้วย[ชุด integration test](../../tests/integration/README.md) แบบเข้มงวด
+DEF-04 ถึง DEF-12 ยกเว้น DEF-10 และส่วนด่าน F ของ DEF-06 ทำซ้ำได้โดยรัน[ชุด integration test](../../tests/integration/README.md) แบบเข้มงวดกับโค้ดเกมก่อนแก้ ค่า "ที่ได้" ด้านล่างคือผลก่อนแก้
 
 ```powershell
+git worktree add ../before-fix 8cd3c8b
+cd ../before-fix
 $env:VRFS_STRICT = "1"
+$env:VRFS_CORE_DIR = "$PWD/unity/Assets/FireSafetyTraining/Scripts/Core"
 dotnet test tests/integration
 ```
 
@@ -50,7 +69,7 @@ dotnet test tests/integration
 - ทำซ้ำ: จบ E1, E2 หรือ E3 โดยไม่เคยเข้าโซนคำเตือน
 - ที่คาด: หัวข้อตอบสนองคำเตือนเป็น N/A และตัดน้ำหนัก 15 ออก ถ้าถูกเตือนหลายครั้งต้องนับทีละครั้ง
 - ที่ได้: ได้ 15 จาก 15 ทุกครั้ง และนับได้มากที่สุด 1 รายการ
-- ด่าน F เป็นแบบเดียวกันจากการอ่านโค้ดชั้น Unity เมื่อดับไฟได้โดยไม่ถูกเตือนจะได้ 10 จาก 10 กรณี SC-09, SC-11, SC-18 และ SC-28 จึงควรออกมาเป็น 80 และผ่าน แทน 77.78 และควรฝึกเพิ่ม ส่วนนี้ยังไม่มีเทสต์
+- ด่าน F เป็นแบบเดียวกันจากการอ่านโค้ดชั้น Unity เมื่อดับไฟได้โดยไม่ถูกเตือนจะได้ 10 จาก 10 กรณี SC-09, SC-11, SC-18 และ SC-28 จึงควรออกมาเป็น 80 และผ่าน แทน 77.78 และควรฝึกเพิ่ม ตอนนี้ย้ายการตัดสินตอนจบด่าน F มาไว้ในกฎที่ทดสอบได้แล้ว (TC-10-33 ถึง 36)
 
 ### DEF-07 ผ่านด่าน E1 และ E3 ได้ทั้งที่ไม่บรรลุเป้าหมาย
 
@@ -64,18 +83,21 @@ dotnet test tests/integration
 - กรณี: IT-04-08 · อ้าง: FR-06.04 และ SDD ตารางที่ 6
 - ที่คาด: ส่งออกไฟล์เดียว 1 แถวต่อเหตุการณ์ ครบ 16 คอลัมน์
 - ที่ได้: แยกเป็น 2 ไฟล์ events.csv ครบตาม FR-06.04 แต่ขาด scenario_id, mode และ stop_reason ตาม SDD ส่วน sessions.csv ไม่มีเหตุการณ์
+- หลังแก้: events.csv มี 16 คอลัมน์ตรงลำดับใน SDD ส่วน sessions.csv ยังมีอยู่เป็นไฟล์สรุปเพิ่ม และเสนอไว้ใน[ร่าง SDD 1.1](../design/drafts/sdd-1.1-draft.md)
 
 ### DEF-09 บันทึกคะแนนและค่าความสบายเป็นข้อความ
 
 - กรณี: IT-05-04 · อ้าง: SDD ตารางที่ 6 และ openapi.yaml
 - ที่คาด: comfort_settings เป็น object, component_scores และ feedback เป็นรายการ applicable_weight และ total_score เป็นตัวเลข โดยเก็บคะแนนก่อนปัด
 - ที่ได้: ทั้ง 5 ช่องเป็นข้อความ และ total_score ปัดแล้ว จึงตรวจขอบ 80 ย้อนหลังจากไฟล์ไม่ได้
+- หลังแก้: หัวข้อที่เป็น N/A เก็บ applicable = 0 และ score = 0 แทน null เพราะตัวแปลง JSON ของ Unity เขียน null ไม่ได้ ไฟล์จากรุ่นกฎ 0.3 หรือเก่ากว่ายังอยู่ แต่ส่งออกโดยไม่มีคะแนน
 
 ### DEF-10 ค่า mode และ status ไม่ตรงเอกสาร
 
-- ความต้องการ: FR-04.04 และ SDD ตารางที่ 6 · พบจากการอ่านโค้ดชั้น Unity ยังไม่มีเทสต์
+- ความต้องการ: FR-04.04 และ SDD ตารางที่ 6 · พบจากการอ่านโค้ดชั้น Unity
 - ที่คาด: mode เป็น training หรือ evaluation และ status เป็นสถานะใน SRS เช่น passed หรือ needs_practice ส่วน stop_reason มีค่าเฉพาะรอบที่ผู้ฝึกยุติ
 - ที่ได้: mode เป็น vr หรือ desktop ส่วน status ของด่านอพยพเป็น completed หรือ time_cap และเก็บผลไว้ในช่อง outcome แทน ส่วน stop_reason มีข้อความสรุปแม้จบด่านปกติ
+- หลังแก้: รหัสทั้งหมดอยู่ในกฎที่มีเทสต์ (TC-10-37 ถึง 41, IT-05-08, IT-05-09) ชื่อเหตุการณ์ ชื่อโซน และรหัสถังใช้ชุดเดียวกับตัวตรวจข้อมูลทดสอบ ตั้งแต่ `7bebc17`
 
 ### DEF-11 ใช้ถังอันตรายแต่ฉีดไม่โดนไฟแล้วไม่เตือน
 
@@ -91,6 +113,16 @@ dotnet test tests/integration
 - ที่คาด: `-10.0;0.0;-2.0`
 - ที่ได้: `'-10.0;0.0;-2.0` เพราะการกันสูตรใน CSV เห็นเครื่องหมายลบนำหน้า ผู้วิเคราะห์เส้นทางจะอ่านพิกัดเหล่านี้ไม่ได้
 
+### DEF-13 มีหน้าผลคั่นก่อนด่านอพยพ และกดออกได้
+
+- ความต้องการ: FR-02.07, FR-02.08, FR-04.05 · พบเมื่อ 24 ธ.ค. จากการรีวิวโค้ดด้วยเครื่องมือ AI (Codex) ยืนยันกับ SRS แล้ว
+- ทำซ้ำ: เล่น F1 แล้วเลือกอพยพ
+- ที่คาด: เริ่ม E1 ทันที หลังจบ E1 แสดงผลของ F1 และ E1 แยกกัน
+- ที่ได้: แสดงผลของ F1 ก่อน และกด N กลับเมนูได้โดยไม่เข้า E1
+- ยังไม่มีเทสต์อัตโนมัติ เพราะต้องโหลดฉากใน Unity ตรวจด้วย ST-03 ถึง ST-07
+
+การรีวิวครั้งเดียวกันพบจุดเล็กอีก 6 จุดในโค้ดที่แก้ และแก้ใน `7bebc17` กับ `d85b573` แล้ว เช่น การบีบคันฉีดไม่ถูกตัดสินเมื่อการฉีดครั้งแรกทำให้จบด่าน
+
 ## ผลกระทบ
 
-DEF-05 ถึง DEF-07 ทำให้ผู้ฝึกที่ทำผิดเห็นผลว่าผ่าน จึงต้องแก้ก่อนใช้กับผู้ทดลอง คะแนนที่บันทึกด้วย `b707c49` ใช้เป็นผลวิจัยไม่ได้
+DEF-05 ถึง DEF-07 ทำให้ผู้ฝึกที่ทำผิดเห็นผลว่าผ่าน จึงต้องตรวจการแก้ในฉากจริงก่อนใช้กับผู้ทดลอง คะแนนที่บันทึกด้วยรุ่นกฎก่อน 0.4 ใช้เป็นผลวิจัยไม่ได้

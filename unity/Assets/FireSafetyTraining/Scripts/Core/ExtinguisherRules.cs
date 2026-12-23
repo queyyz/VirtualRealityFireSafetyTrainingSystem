@@ -7,7 +7,7 @@ namespace VRFireSafety.Core
     /// </summary>
     public static class ExtinguisherRules
     {
-        public const string RuleVersion = "0.3-draft";
+        public const string RuleVersion = "0.4-draft";
 
         /// <summary>Table (1): suitable extinguishers per fire class.</summary>
         public static bool IsSuitable(FireClass fire, ExtinguisherType type)
@@ -61,6 +61,21 @@ namespace VRFireSafety.Core
         };
 
         public static readonly FireClass[] AllClasses = { FireClass.A, FireClass.B, FireClass.C, FireClass.K };
+
+        /// <summary>The extinguisher as it is logged.</summary>
+        public static string Code(ExtinguisherType type)
+        {
+            switch (type)
+            {
+                case ExtinguisherType.Water: return "water";
+                case ExtinguisherType.Foam: return "foam";
+                case ExtinguisherType.DryChemicalABC: return "abc";
+                case ExtinguisherType.CO2: return "co2";
+                case ExtinguisherType.CleanAgent: return "clean_agent";
+                case ExtinguisherType.WetChemical: return "wet_chemical";
+            }
+            return type.ToString();
+        }
 
         public static string ThaiName(ExtinguisherType type)
         {

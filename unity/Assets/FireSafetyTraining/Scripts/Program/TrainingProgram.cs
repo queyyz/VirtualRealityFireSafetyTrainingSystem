@@ -20,6 +20,10 @@ namespace FireSafetyTraining
         public static string ParticipantId { get; private set; } = "";
         public static bool AlarmRaised { get; private set; }
 
+        /// <summary>Result of the fire stage that led to this evacuation, shown when the evacuation is over (FR-04.05); else null.</summary>
+        public static string FireResult { get; private set; }
+        public static string FireResultId { get; private set; }
+
         /// <summary>Position in the evaluation plan, or -1 in ordinary training.</summary>
         public static int PlanIndex { get; private set; } = -1;
 
@@ -84,12 +88,13 @@ namespace FireSafetyTraining
             return !scenario.IsFire || RuleCore.ScenarioCatalog.CanSelect(RuleCore.ScenarioCatalog.Find(scenario.EvacuationId), AllowDraft);
         }
 
-        /// <summary>From a fire stage to the evacuation of the same place, under the same run (FR-04.07).</summary>
-        public static void GoToEvacuation(bool alarmRaised)
+        /// <summary>From a fire stage straight to the evacuation of the same place, under the same run (FR-04.05, FR-04.07).</summary>
+        public static void GoToEvacuation(bool alarmRaised, string fireResult)
         {
+            string fireId = Current.Id;
             RuleCore.ScenarioInfo next = RuleCore.ScenarioCatalog.Find(Current.EvacuationId);
             if (IsEvaluation) PlanIndex = System.Array.IndexOf(RuleCore.ScenarioCatalog.EvaluationPlan, next.Id);
-            Load(next, alarmRaised);
+            Load(next, alarmRaised, fireResult, fireId);
         }
 
         public static RuleCore.ScenarioInfo NextInPlan()
@@ -125,8 +130,10 @@ namespace FireSafetyTraining
             PlanIndex = -1;
         }
 
-        private static void Load(RuleCore.ScenarioInfo scenario, bool alarmRaised)
+        private static void Load(RuleCore.ScenarioInfo scenario, bool alarmRaised, string fireResult = null, string fireId = null)
         {
+            FireResult = fireResult;
+            FireResultId = fireId;
             Current = scenario;
             AlarmRaised = alarmRaised;
             SceneManager.LoadScene(SceneName);

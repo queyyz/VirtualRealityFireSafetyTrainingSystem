@@ -1,5 +1,8 @@
 namespace VRFireSafety.Core
 {
+    /// <summary>How a fire stage ended; Aborted is not scored and not listed here.</summary>
+    public enum FireStageEnd { Extinguished, EvacuatedByChoice, EvacuatedAfterWarning, ContinuedAfterWarning }
+
     /// <summary>
     /// Check lists and weights proposed in section 3.7 (pending expert review).
     /// Item ids are stable: they are written to the log and the CSV export.
@@ -96,6 +99,42 @@ namespace VRFireSafety.Core
             return sheet;
         }
 
+        /// <summary>FR-04.10: one item per warning. The first keeps the plain id, the next are heed_warning_2, _3...</summary>
+        public static ScoreItem EvacuationWarningItem(int number)
+        {
+            return new ScoreItem
+            {
+                Id = number == 1 ? ItemEvacHeedWarning : ItemEvacHeedWarning + "_" + number,
+                Label = "ถอยออกเมื่อได้รับคำเตือนเรื่องไฟหรือควัน",
+                FailFeedback = "เมื่อได้รับคำเตือนว่าเส้นทางอันตราย ต้องถอยออกและใช้เส้นทางอื่น"
+            };
+        }
+
+        /// <summary>
+        /// Settles the items that depend on how the stage ended (FR-04.03, FR-04.09). A step the trainee never had to
+        /// take is N/A, and so is the warning item when no warning was given.
+        /// </summary>
+        public static StageEndState FinishFireStage(ScoreSheet sheet, PassSequence pass, FireStageEnd how, bool criticalError)
+        {
+            bool obeyed = how != FireStageEnd.ContinuedAfterWarning;
+            bool warned = how == FireStageEnd.EvacuatedAfterWarning || !obeyed;
+            sheet.SetOnce(ItemHeedWarning, !warned ? ItemResult.NotApplicable : obeyed ? ItemResult.Passed : ItemResult.Failed);
+            sheet.SetOnce(ItemSafeDecision, obeyed ? ItemResult.Passed : ItemResult.Failed);
+
+            if (how == FireStageEnd.Extinguished) pass.FailPending();
+            else
+            {
+                sheet.MarkPendingNotApplicable(FireEquipment);
+                pass.MarkPendingNotApplicable();
+            }
+            for (int i = 0; i < PassSequence.StepCount; i++)
+            {
+                string id = PassSequence.ItemId((PassStep)i);
+                if (sheet.IsPending(id)) sheet.SetOnce(id, pass.GetResult((PassStep)i));
+            }
+            return new StageEndState { GoalsMet = obeyed, SafetyTerminated = !obeyed, CriticalError = criticalError };
+        }
+
         /// <summary>
         /// Evacuation stage: assess 15, route 30, safety conditions 25, warning 15, goal 15.
         /// The route and safety items depend on the stage (FR-04.10): "E1" classroom, "E2" dormitory, "E3" office.
@@ -115,7 +154,6 @@ namespace VRFireSafety.Core
             });
 
             var route = sheet.AddComponent(EvacRoute, "เลือกเส้นทาง", 30);
-            route.PenaltyPerFail = 10;
             route.Items.Add(new ScoreItem
             {
                 Id = ItemNoReturn,
@@ -142,7 +180,6 @@ namespace VRFireSafety.Core
             }
 
             var safety = sheet.AddComponent(EvacSafety, "ปฏิบัติตามเงื่อนไขความปลอดภัย", 25);
-            safety.PenaltyPerFail = 15;
             if (stageId == "E3")
             {
                 safety.Items.Add(new ScoreItem
@@ -163,12 +200,7 @@ namespace VRFireSafety.Core
             }
 
             var warning = sheet.AddComponent(EvacWarning, "ตอบสนองคำเตือน", 15);
-            warning.Items.Add(new ScoreItem
-            {
-                Id = ItemEvacHeedWarning,
-                Label = "ถอยออกเมื่อได้รับคำเตือนเรื่องไฟหรือควัน",
-                FailFeedback = "เมื่อได้รับคำเตือนว่าเส้นทางอันตราย ต้องถอยออกและใช้เส้นทางอื่น"
-            });
+            warning.Items.Add(EvacuationWarningItem(1)); // EvacuationTracker adds one for each further warning
 
             var goal = sheet.AddComponent(EvacGoal, "ถึงจุดหมาย", 15);
             goal.Items.Add(new ScoreItem

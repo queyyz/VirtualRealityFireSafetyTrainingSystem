@@ -42,7 +42,8 @@ namespace FireSafetyTraining
             double reference = rules.ReferenceFor(ticket.ScenarioId);
             if (reference <= 0) reference = venue.EstimatedReferenceSeconds();
             session.tracker = new RuleCore.EvacuationTracker(ticket.ScenarioId, reference, alarmRaised, session.Log);
-            session.Log("session_start", venue.Room.Id, null, "reference=" + reference.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "s");
+            session.Log("session_started", venue.Room.Id, SessionBook.Display, "reference_" + reference.ToString("0", System.Globalization.CultureInfo.InvariantCulture));
+            if (alarmRaised) session.Log("alarm_pressed", venue.Room.Id, "alarm_button", "already_raised"); // in the fire stage (FR-04.07)
 
             session.smokeRates = new float[venue.Smoke.Count];
             for (int i = 0; i < venue.Smoke.Count; i++) session.smokeRates[i] = venue.Smoke[i].emission.rateOverTime.constant;
@@ -68,7 +69,7 @@ namespace FireSafetyTraining
             if (!IsRunning) return;
             if (TrainingPause.IsPaused)
             {
-                if (!pauseLogged) Log("pause", lastZone, null, null);
+                if (!pauseLogged) Log("session_paused", lastZone, null, null);
                 pauseLogged = true;
                 pausedSeconds += Time.deltaTime;
                 return;
@@ -76,7 +77,7 @@ namespace FireSafetyTraining
             if (pauseLogged)
             {
                 pauseLogged = false;
-                Log("resume", lastZone, null, null);
+                Log("session_resumed", lastZone, null, null);
             }
 
             if (TrainingInput.UsePressed && player.Target != null) player.Target.Used?.Invoke();
@@ -102,7 +103,7 @@ namespace FireSafetyTraining
             if (tracker.Elapsed - lastProgress > HintAfterSeconds)
             {
                 string hint = NextHint();
-                Log("hint", lastZone, null, hint);
+                Log("hint", lastZone, null, null);
                 player.Toast("คำแนะนำ: " + hint, 5f);
                 Progress();
             }
@@ -160,7 +161,7 @@ namespace FireSafetyTraining
 
         private void PressLift()
         {
-            Log("elevator_button", lastZone, "elevator_button", "not_working");
+            Log("object_used", lastZone, "elevator_button", "not_working");
             player.Toast("ลิฟต์ใช้งานไม่ได้เมื่อเกิดเพลิงไหม้ ให้ใช้บันไดหนีไฟ");
             Progress();
         }
@@ -184,19 +185,20 @@ namespace FireSafetyTraining
         {
             IsRunning = false;
             RuleCore.StageEndState end = tracker.BuildEndState();
-            string status, note;
+            string endReason, note;
             switch (tracker.End)
             {
                 case RuleCore.EvacuationEnd.Arrived:
-                    status = "completed";
+                    endReason = "assembly";
                     note = "ถึงจุดรวมพลใน " + (int)tracker.Elapsed + " วินาที";
                     break;
                 case RuleCore.EvacuationEnd.TimeCap:
-                    status = "time_cap";
+                    endReason = "time_over";
                     note = "ใช้เวลาเกิน 5 นาที";
                     break;
                 default:
-                    status = "safety_terminated";
+                    // The contract has one reason for a safety stop. Walking into fire is told apart by its critical_error event.
+                    endReason = "no_safe_exit";
                     note = "ระบบหยุดการจำลองเพื่อความปลอดภัย";
                     break;
             }
@@ -204,7 +206,7 @@ namespace FireSafetyTraining
             if (stairsStage && tracker.End == RuleCore.EvacuationEnd.Arrived)
                 Log("fire_door_after_exit", lastZone, "fire_exit_door", tracker.FireDoorClosed ? "closed" : "left_open");
 
-            RuleCore.ScoreResult result = book.Finish(tracker.Elapsed, tracker.Sheet, end, status, note, pausedSeconds, out bool stored, out string storeMessage);
+            RuleCore.ScoreResult result = book.Finish(tracker.Elapsed, tracker.Sheet, end, endReason, pausedSeconds, out bool stored, out string storeMessage);
             string text = SessionBook.ResultText(tracker.Sheet, result, note, stored, storeMessage);
             if (stairsStage && tracker.End == RuleCore.EvacuationEnd.Arrived)
                 text += tracker.FireDoorClosed
@@ -214,17 +216,17 @@ namespace FireSafetyTraining
         }
 
         /// <summary>Stops without a score (FR-05.02).</summary>
-        public void Abort(string source, string note)
+        public void Abort(string source)
         {
             if (!IsRunning) return;
             IsRunning = false;
-            Log("session_abort", lastZone, null, source);
-            book.Finish(tracker.Elapsed, tracker.Sheet, new RuleCore.StageEndState { Aborted = true }, "aborted", note, pausedSeconds, out _, out _);
+            Log("session_aborted", lastZone, null, source);
+            book.Finish(tracker.Elapsed, tracker.Sheet, new RuleCore.StageEndState { Aborted = true }, "aborted", pausedSeconds, out _, out _);
         }
 
         private void OnDestroy()
         {
-            Abort("scene_closed", "ออกจากฉากก่อนจบด่าน");
+            Abort("scene_closed");
         }
     }
 }

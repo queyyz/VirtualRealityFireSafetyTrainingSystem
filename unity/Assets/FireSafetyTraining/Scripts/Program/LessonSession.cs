@@ -30,7 +30,7 @@ namespace FireSafetyTraining
             lesson.book = new SessionBook(ticket);
             lesson.Build(samples);
             lesson.running = true;
-            lesson.Log("session_start", null, null);
+            lesson.Log("session_started", SessionBook.Display, null);
             player.Toast("ดูไฟให้ครบ 4 ประเภท: มองแท่น แล้วกด " + TrainingInput.UseLabel, 6f);
             return lesson;
         }
@@ -133,7 +133,7 @@ namespace FireSafetyTraining
         private void ShowClass(RuleCore.FireClass fire)
         {
             bool first = viewed.Add(fire);
-            Log("lesson_view", "class_" + fire, first ? "first_view" : "repeat_view");
+            Log("topic_viewed", "fire_" + fire, first ? "first_view" : "repeat_view");
             Show(RuleCore.ExtinguisherRules.ThaiName(fire),
                 "ตัวอย่าง: " + RuleCore.ExtinguisherRules.Examples(fire) +
                 "\n\n<color=#7CE38B>ใช้ได้: " + RuleCore.ExtinguisherRules.SuitableText(fire) + "</color>" +
@@ -143,7 +143,7 @@ namespace FireSafetyTraining
 
         private void ShowExtinguisher(RuleCore.ExtinguisherType type)
         {
-            Log("lesson_view", "extinguisher_" + type, null);
+            Log("topic_viewed", "ext_" + RuleCore.ExtinguisherRules.Code(type), null);
             Show(RuleCore.ExtinguisherRules.ThaiName(type),
                 "ใช้กับไฟประเภท: " + RuleCore.ExtinguisherRules.SuitsClassesText(type) +
                 "\n\nวิธีใช้ PASS: ดึงสลัก → เล็งหัวฉีดที่ฐานไฟ → บีบคันบังคับ → ส่ายหัวฉีดซ้าย-ขวา" +
@@ -160,7 +160,7 @@ namespace FireSafetyTraining
             if (!running) return;
             if (TrainingPause.IsPaused)
             {
-                if (!pauseLogged) Log("pause", null, null);
+                if (!pauseLogged) Log("session_paused", null, null);
                 pauseLogged = true;
                 pausedSeconds += Time.deltaTime;
                 return;
@@ -168,36 +168,34 @@ namespace FireSafetyTraining
             if (pauseLogged)
             {
                 pauseLogged = false;
-                Log("resume", null, null);
+                Log("session_resumed", null, null);
             }
             time += Time.deltaTime;
             TrainingScoreboard.SetStatus("ดูแล้ว " + viewed.Count + "/4 ประเภท (ไม่คิดคะแนน)  |  พัก: " + TrainingInput.PauseLabel);
             if (TrainingInput.UsePressed && player.Target != null) player.Target.Used?.Invoke();
         }
 
-        /// <summary>Leaving before all four were seen is allowed; the record says how many were (FR-01.02).</summary>
+        /// <summary>Leaving before all four were seen is allowed; the topic_viewed events say how many were (FR-01.02).</summary>
         private void Complete()
         {
-            string seen = "viewed_" + viewed.Count + "_of_4";
-            Log("lesson_complete", null, seen);
             running = false;
             string note = viewed.Count == 4 ? "ดูครบ 4 ประเภท" : "ดูไม่ครบ: " + viewed.Count + "/4 ประเภท";
-            book.Finish(time, null, new RuleCore.StageEndState(), viewed.Count == 4 ? "completed" : "completed_partial", note, pausedSeconds,
+            book.Finish(time, null, new RuleCore.StageEndState(), "lesson_done", pausedSeconds,
                 out bool stored, out string storeMessage);
             finished?.Invoke(note + "\nบทเรียน L0 ไม่คิดคะแนน\n\n" + (stored ? "บันทึกแล้ว" : storeMessage));
         }
 
-        public void Abort(string source, string note)
+        public void Abort(string source)
         {
             if (!running) return;
             running = false;
-            Log("session_abort", null, source);
-            book.Finish(time, null, new RuleCore.StageEndState { Aborted = true }, "aborted", note, pausedSeconds, out _, out _);
+            Log("session_aborted", null, source);
+            book.Finish(time, null, new RuleCore.StageEndState { Aborted = true }, "aborted", pausedSeconds, out _, out _);
         }
 
         private void OnDestroy()
         {
-            Abort("scene_closed", "ออกจากฉากก่อนจบบทเรียน");
+            Abort("scene_closed");
         }
     }
 }
