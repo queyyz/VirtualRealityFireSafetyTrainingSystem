@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebae61d2d987a1146af4c52403d390a2, type: 3}
+  m_Name: CompatibilityDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::FireSafetyTraining.CompatibilityDatabase
+  entries:
+  - extinguisherType: 0
+    fireType: 0
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 0
+    fireType: 1
+    result: 3
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 0
+    fireType: 2
+    result: 3
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 0
+    fireType: 3
+    result: 3
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 1
+    fireType: 0
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 1
+    fireType: 1
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 1
+    fireType: 2
+    result: 3
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 1
+    fireType: 3
+    result: 2
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 2
+    fireType: 0
+    result: 1
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 2
+    fireType: 1
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 2
+    fireType: 2
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 2
+    fireType: 3
+    result: 2
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 3
+    fireType: 0
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 3
+    fireType: 1
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 3
+    fireType: 2
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 3
+    fireType: 3
+    result: 2
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 4
+    fireType: 0
+    result: 1
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 4
+    fireType: 1
+    result: 2
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 4
+    fireType: 2
+    result: 3
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.
+  - extinguisherType: 4
+    fireType: 3
+    result: 0
+    explanation: Training baseline only. Have a qualified fire-safety professional
+      verify this pairing and explanation against the applicable NFPA edition and
+      local requirements.

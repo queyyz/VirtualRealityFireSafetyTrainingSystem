@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Compiles the Unity-free rule code from the private game repository. No game source is copied here. -->
+  <!-- Compiles the Unity-free rule code from the game in unity/. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>disable</Nullable>
