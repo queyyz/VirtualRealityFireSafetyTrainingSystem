@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a59469893a124e47a1ac04fefe0aead0, type: 3}
+  m_Name: TrainingRuleSettings
+  m_EditorClassIdentifier: Assembly-CSharp::FireSafetyTraining.TrainingRuleSettings
+  ruleVersion: 0.3-draft
+  startLevel: 20
+  growthPerSecond: 1
+  suppressionPerSecond: 8
+  offBaseFactor: 0.5
+  spreadJump: 15
+  halfEffectFactor: 0.5
+  reigniteSeconds: 5
+  agentSeconds: 10
+  baseHeight: 0.3
+  evacuateLevel: 60
+  evacuateAfterSeconds: 60
+  referenceE1: 0
+  referenceE2: 0
+  referenceE3: 0
+  exitUnsafeAfterSeconds: 0
+  expertReviewed: []
