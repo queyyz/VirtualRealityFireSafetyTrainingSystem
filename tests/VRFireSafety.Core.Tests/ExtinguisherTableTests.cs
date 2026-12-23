@@ -10,6 +10,20 @@ namespace VRFireSafety.Tests
     {
         private const double Start = 20;
 
+        // Proposal table 3.6(1), written out here so the texts are not checked against the code's own table.
+        private static readonly HashSet<(FireClass, ExtinguisherType)> Suitable = new()
+        {
+            (FireClass.A, ExtinguisherType.Water), (FireClass.A, ExtinguisherType.Foam), (FireClass.A, ExtinguisherType.DryChemicalABC),
+            (FireClass.B, ExtinguisherType.Foam), (FireClass.B, ExtinguisherType.DryChemicalABC), (FireClass.B, ExtinguisherType.CO2),
+            (FireClass.C, ExtinguisherType.DryChemicalABC), (FireClass.C, ExtinguisherType.CO2), (FireClass.C, ExtinguisherType.CleanAgent),
+            (FireClass.K, ExtinguisherType.WetChemical)
+        };
+        private static readonly HashSet<(FireClass, ExtinguisherType)> AwaitingExpert = new()
+        {
+            (FireClass.A, ExtinguisherType.WetChemical), (FireClass.B, ExtinguisherType.CleanAgent),
+            (FireClass.B, ExtinguisherType.WetChemical), (FireClass.C, ExtinguisherType.WetChemical)
+        };
+
         private static FireModel Equip(FireClass fire, ExtinguisherType type)
         {
             var m = new FireModel(fire, new FireModelSettings());
@@ -125,7 +139,8 @@ namespace VRFireSafety.Tests
                 Assert.That(ExtinguisherRules.SuitableText(f), Is.Not.Empty);
                 Assert.That(ExtinguisherRules.ForbiddenText(f), Is.Not.Empty);
                 foreach (var t in ExtinguisherRules.AllTypes)
-                    Assert.That(ExtinguisherRules.WrongChoiceExplanation(f, t) == "", Is.EqualTo(ExtinguisherRules.IsSuitable(f, t)), f + " " + t);
+                    if (!AwaitingExpert.Contains((f, t)))
+                        Assert.That(ExtinguisherRules.WrongChoiceExplanation(f, t), Suitable.Contains((f, t)) ? Is.Empty : Does.Match("[ก-๙]"), f + " " + t);
             }
             var labels = new HashSet<string>();
             foreach (var t in ExtinguisherRules.AllTypes)

@@ -32,17 +32,24 @@ namespace VRFireSafety.Tests
         [TestCase("20:X 30:PP 20:P 20:PPPP 10:P", 80, 100, TestName = "TC-10-04")]
         [TestCase("20:P 30:XP 20:P 20:PPPP 10:P", 85, 100, TestName = "TC-10-05")]
         [TestCase("20:P 30:PP 20:X 20:PPPP 10:N", 77.7777778, 90, TestName = "TC-10-06")]
-        [TestCase("20:P 30:PP 20:P 20:PPPP 10:PX", 95, 100, TestName = "TC-10-07")]
-        [TestCase("20:P 30:PP 20:P 20:.... 10:P", 80, 100, TestName = "TC-10-08")]
-        [TestCase("15:P 30:P 25:P 15:N 15:P", 100, 85, TestName = "TC-10-09")]
+        [TestCase("15:P 30:PPP 25:P 15:PX 15:P", 92.5, 100, TestName = "TC-10-07")]
+        [TestCase("20:P 30:PP 20:P 20:P.X. 10:N", 83.3333333, 90, TestName = "TC-10-08")]
+        [TestCase("15:P 30:PPP 25:P 15:N 15:P", 100, 85, TestName = "TC-10-09")]
         [TestCase("15:P 30:PPX 25:P 15:P 15:P", 90, 100, TestName = "TC-10-10")]
         [TestCase("15:P 30:PPP 25:N 15:N 15:P", 100, 60, TestName = "TC-10-11")]
-        [TestCase("15:P 30:PP 25:X 15:P 15:P", 75, 100, TestName = "TC-10-12")]
         public void Total(string spec, double total, double weight)
         {
             var r = ScoreCalculator.Compute(Sheet(spec), new StageEndState { GoalsMet = true });
             Assert.That(r.RawTotal, Is.EqualTo(total).Within(1e-6));
             Assert.That(r.ApplicableWeight, Is.EqualTo(weight).Within(1e-6));
+        }
+
+        [TestCase(TestName = "TC-10-12")]
+        public void ElevatorInE3_MissesTheGoal()
+        {
+            var r = ScoreCalculator.Compute(Sheet("15:P 30:PP 25:X 15:P 15:P"), new StageEndState { GoalsMet = false });
+            Assert.That(r.RawTotal, Is.EqualTo(75).Within(1e-6));
+            Assert.That(r.Outcome, Is.EqualTo(SessionOutcome.NeedsPractice));
         }
 
         [TestCase(0, SessionOutcome.NeedsPractice, "0.0", TestName = "TC-10-13")]
