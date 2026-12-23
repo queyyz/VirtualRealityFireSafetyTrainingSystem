@@ -6,20 +6,21 @@
 
 ## วิธีรัน
 
-ต้องมี .NET SDK 11 ตั้ง `VRFS_CORE_DIR` เป็นโฟลเดอร์กฎของเกม แล้วรันจากโฟลเดอร์หลักของ repository
+ต้องมี .NET SDK 11 รันจากโฟลเดอร์หลักของ repository
 
 ```powershell
-$env:VRFS_CORE_DIR = "$PWD/unity/Assets/FireSafetyTraining/Scripts/Core"
 dotnet test tests/VRFireSafety.Core.Tests --collect "XPlat Code Coverage"
 ```
 
 ถ้า repo อยู่ในโฟลเดอร์ที่ path ยาวมาก ให้เพิ่ม `--artifacts-path C:/temp/vrfs`
 
+ถ้าต้องการทดสอบเกมสำเนาอื่น ให้ตั้ง `VRFS_CORE_DIR` เป็นโฟลเดอร์ `Assets/FireSafetyTraining/Scripts/Core` ของสำเนานั้นก่อน
+
 ## การรันใน CI
 
-[`.github/workflows/test.yml`](../.github/workflows/test.yml) รันชุดนี้เมื่อเปิด pull request จาก branch ใน repository นี้ และทุก push เข้า `main` โดยดึงเฉพาะโฟลเดอร์กฎจากคลังส่วนตัวด้วย deploy key แบบอ่านอย่างเดียว ที่เก็บใน secret ชื่อ `GAME_DEPLOY_KEY`
+[`.github/workflows/test.yml`](../.github/workflows/test.yml) รันเมื่อเปิดหรือแก้ pull request และทุก push เข้า `main` ทั้ง unit test, integration test และการตรวจชุดข้อมูลทดสอบ ทุก job ต้องผ่านก่อน merge ใช้โค้ดเกมใน `unity/` ของ commit เดียวกัน จึงไม่ต้องใช้สิทธิ์เข้าคลังอื่น
 
-CI ใช้ commit ของเกมที่ระบุใน `ref` เมื่อกฎในเกมเปลี่ยน ให้แก้ `ref` ผ่าน pull request pull request จาก fork จะไม่ผ่านขั้นนี้ เพราะ GitHub ไม่ส่ง secret ให้ และโค้ดใน pull request อ่านโฟลเดอร์กฎได้ขณะรัน จึงต้องให้สิทธิ์เขียน repository นี้เฉพาะผู้จัดทำ
+กรณีที่ชนข้อบกพร่องที่บันทึกแล้วแสดงเป็น skipped จึงไม่ทำให้ CI ไม่ผ่าน ดู[วิธีรัน integration test](integration/README.md)
 
 ## ผลล่าสุด
 
