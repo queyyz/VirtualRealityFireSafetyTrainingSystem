@@ -4,10 +4,10 @@
 
 ## วิธีรัน
 
-ต้องมี .NET SDK 11, Node.js 22 ขึ้นไป และสำเนาของเกม ซึ่งอยู่ในคลังส่วนตัว
+ต้องมี .NET SDK 11 และ Node.js 22 ขึ้นไป รันจากโฟลเดอร์หลักของ repository
 
 ```powershell
-$env:VRFS_CORE_DIR = "C:/path/to/game/Assets/FireSafetyTraining/Scripts/Core"
+$env:VRFS_CORE_DIR = "$PWD/unity/Assets/FireSafetyTraining/Scripts/Core"
 dotnet test tests/integration
 ```
 
