@@ -22,3 +22,6 @@ node_modules/
 tests/**/bin/
 tests/**/obj/
 tests/**/TestResults/
+
+# ข้อมูลทดสอบที่ npm run seed สร้าง
+tests/data/out/

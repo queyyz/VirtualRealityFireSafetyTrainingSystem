@@ -1,9 +1,12 @@
 {
   "name": "se02-vr-fire-safety-docs",
   "private": true,
-  "description": "Document checks for the SE-02 VR Fire Safety Training System repository",
+  "description": "Document checks and test data for the SE-02 VR Fire Safety Training System repository",
   "scripts": {
-    "lint": "markdownlint-cli2"
+    "lint": "markdownlint-cli2",
+    "seed": "node tests/data/seed.mjs",
+    "seed:check": "node tests/data/check.mjs",
+    "test:data": "node --test tests/data/data.test.mjs"
   },
   "devDependencies": {
     "markdownlint-cli2": "0.25.0"
