@@ -4,20 +4,20 @@
 
 พบจากการทดสอบต้นแบบในคลังซอร์สโค้ดส่วนตัว ความรุนแรงใช้นิยามใน [Master Test Plan](cp2/01-master-test-plan.md) ข้อ 5 และเป็นค่าที่ผู้ทดสอบเสนอ
 
-| รหัส | เรื่อง | ความรุนแรง | พบที่ commit | สถานะ |
-| --- | --- | --- | --- | --- |
-| DEF-01 | ถังที่ได้ผลครึ่งเดียวไม่ทำงานตาม FR-02.13 | major | `68d56a0` | แก้แล้วใน `55cbd75` |
-| DEF-02 | แบบคะแนนด่านอพยพไม่แยกตามด่าน | major | `68d56a0` | แก้แล้วใน `55cbd75` |
-| DEF-03 | events.csv ขาด 5 คอลัมน์ | minor | `68d56a0` | แก้แล้วใน `55cbd75` |
-| DEF-04 | ถังหมดแล้วไม่เตือนให้อพยพ | major | `b707c49` | เปิดอยู่ |
-| DEF-05 | ทำผิดในด่านอพยพถูกหักน้อยเกินไป จึงผ่านได้ | major | `b707c49` | เปิดอยู่ |
-| DEF-06 | หัวข้อคำเตือนได้คะแนนเต็มทั้งที่ไม่มีคำเตือน | major | `b707c49` | เปิดอยู่ |
-| DEF-07 | ผ่านด่าน E1 และ E3 ได้ทั้งที่ไม่บรรลุเป้าหมาย | major | `b707c49` | เปิดอยู่ |
-| DEF-08 | ไฟล์ส่งออกไม่ตรงแบบใน SDD | minor | `b707c49` | เปิดอยู่ |
-| DEF-09 | บันทึกคะแนนและค่าความสบายเป็นข้อความ | minor | `b707c49` | เปิดอยู่ |
-| DEF-10 | ค่า mode, status และ stop_reason ไม่ตรง SRS และ SDD | minor | `b707c49` | เปิดอยู่ จากการอ่านโค้ด |
-| DEF-11 | ใช้ถังอันตรายแต่ฉีดไม่โดนไฟแล้วไม่เตือน | major | `b707c49` | เปิดอยู่ |
-| DEF-12 | พิกัดติดลบใน events.csv มีเครื่องหมาย ' นำหน้า | minor | `b707c49` | เปิดอยู่ |
+| รหัส | เรื่อง | ความรุนแรง | พบที่ commit | สถานะ | issue |
+| --- | --- | --- | --- | --- | --- |
+| DEF-01 | ถังที่ได้ผลครึ่งเดียวไม่ทำงานตาม FR-02.13 | major | `68d56a0` | แก้แล้วใน `55cbd75` | – |
+| DEF-02 | แบบคะแนนด่านอพยพไม่แยกตามด่าน | major | `68d56a0` | แก้แล้วใน `55cbd75` | – |
+| DEF-03 | events.csv ขาด 5 คอลัมน์ | minor | `68d56a0` | แก้แล้วใน `55cbd75` | – |
+| DEF-04 | ถังหมดแล้วไม่เตือนให้อพยพ | major | `b707c49` | เปิดอยู่ | [#16](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/16) |
+| DEF-05 | ทำผิดในด่านอพยพถูกหักน้อยเกินไป จึงผ่านได้ | major | `b707c49` | เปิดอยู่ | [#17](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/17) |
+| DEF-06 | หัวข้อคำเตือนได้คะแนนเต็มทั้งที่ไม่มีคำเตือน | major | `b707c49` | เปิดอยู่ | [#18](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/18) |
+| DEF-07 | ผ่านด่าน E1 และ E3 ได้ทั้งที่ไม่บรรลุเป้าหมาย | major | `b707c49` | เปิดอยู่ | [#19](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/19) |
+| DEF-08 | ไฟล์ส่งออกไม่ตรงแบบใน SDD | minor | `b707c49` | เปิดอยู่ | [#20](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/20) |
+| DEF-09 | บันทึกคะแนนและค่าความสบายเป็นข้อความ | minor | `b707c49` | เปิดอยู่ | [#21](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/21) |
+| DEF-10 | ค่า mode, status และ stop_reason ไม่ตรง SRS และ SDD | minor | `b707c49` | เปิดอยู่ จากการอ่านโค้ด | [#22](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/22) |
+| DEF-11 | ใช้ถังอันตรายแต่ฉีดไม่โดนไฟแล้วไม่เตือน | major | `b707c49` | เปิดอยู่ | [#23](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/23) |
+| DEF-12 | พิกัดติดลบใน events.csv มีเครื่องหมาย ' นำหน้า | minor | `b707c49` | เปิดอยู่ | [#24](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/24) |
 
 รายละเอียดของ DEF-01 ถึง DEF-03 อยู่ใน[รายงาน CP3](cp3/02-unit-test-and-coverage.md) ข้อ 3 ส่วน DEF-04 และ DEF-08 เคยบันทึกไว้ท้ายข้อเดียวกันจากการอ่านโค้ด ตอนนี้มีเทสต์ยืนยันแล้ว
 
