@@ -49,6 +49,17 @@ namespace VRFireSafety.Tests
             Assert.That(CsvExport.Escape(value), Is.EqualTo(expected));
         }
 
+        [TestCase(ExtinguisherType.Water, "water", TestName = "TC-17-11")]
+        [TestCase(ExtinguisherType.Foam, "foam", TestName = "TC-17-12")]
+        [TestCase(ExtinguisherType.DryChemicalABC, "abc", TestName = "TC-17-13")]
+        [TestCase(ExtinguisherType.CO2, "co2", TestName = "TC-17-14")]
+        [TestCase(ExtinguisherType.CleanAgent, "clean_agent", TestName = "TC-17-15")]
+        [TestCase(ExtinguisherType.WetChemical, "wet_chemical", TestName = "TC-17-16")]
+        public void ExtinguisherCode(ExtinguisherType type, string code)
+        {
+            Assert.That(ExtinguisherRules.Code(type), Is.EqualTo(code));
+        }
+
         [TestCase(TestName = "TC-17-07")]
         public void SessionsCsv_HasOneRowPerSessionAndEmptyScoreStaysEmpty()
         {

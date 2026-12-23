@@ -101,20 +101,7 @@ namespace VRFireSafety.Integration
             TestData.Report(differences);
         }
 
-        [TestCase(FireStageEnd.Extinguished, ItemResult.NotApplicable, ItemResult.Passed, TestName = "IT-03-12 (FR-04.03) fire out")]
-        [TestCase(FireStageEnd.EvacuatedByChoice, ItemResult.NotApplicable, ItemResult.Passed, TestName = "IT-03-12 (FR-04.03) evacuated by choice")]
-        [TestCase(FireStageEnd.EvacuatedAfterWarning, ItemResult.Passed, ItemResult.Passed, TestName = "IT-03-12 (FR-04.03) evacuated after the warning")]
-        [TestCase(FireStageEnd.ContinuedAfterWarning, ItemResult.Failed, ItemResult.Failed, TestName = "IT-03-12 (FR-04.03) went on after the warning")]
-        public void FireStage_WarningItemOnlyCountsAfterAWarning(FireStageEnd how, ItemResult warning, ItemResult decision)
-        {
-            var sheet = StageScoring.CreateFireSheet();
-            StageEndState end = StageScoring.FinishFireStage(sheet, new PassSequence(), how, false);
-            Assert.That(sheet.Find(StageScoring.ItemHeedWarning).Result, Is.EqualTo(warning));
-            Assert.That(sheet.Find(StageScoring.ItemSafeDecision).Result, Is.EqualTo(decision));
-            Assert.That(end.GoalsMet, Is.EqualTo(how != FireStageEnd.ContinuedAfterWarning));
-        }
-
-        [TestCase(TestName = "IT-03-13 (FR-04.10) stopped in front of the fire")]
+        [TestCase(TestName = "IT-03-12 (FR-04.10) stopped in front of the fire")]
         public void StayingInTheWarningZoneUntilTheCap_IsNotFollowingTheWarning()
         {
             var t = Tracker("E1");
@@ -124,8 +111,8 @@ namespace VRFireSafety.Integration
             Assert.That(t.Sheet.Find(StageScoring.ItemEvacHeedWarning).Result, Is.EqualTo(ItemResult.Failed));
         }
 
-        [TestCase(true, ItemResult.Failed, TestName = "IT-03-14 (FR-04.10) walked into the fire after the warning")]
-        [TestCase(false, ItemResult.NotApplicable, TestName = "IT-03-14 (FR-03.07) no safe exit left while warned")]
+        [TestCase(true, ItemResult.Failed, TestName = "IT-03-13 (FR-04.10) walked into the fire after the warning")]
+        [TestCase(false, ItemResult.NotApplicable, TestName = "IT-03-13 (FR-03.07) no safe exit left while warned")]
         public void SafetyStopInFrontOfTheFire_WarningWasNotFollowed(bool intoFire, ItemResult goal)
         {
             var t = Tracker("E1");

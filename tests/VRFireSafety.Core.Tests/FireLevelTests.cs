@@ -30,6 +30,16 @@ namespace VRFireSafety.Tests
             Assert.That(m.Level, Is.EqualTo(expected).Within(1e-6));
         }
 
+        [TestCase(EvacuationReason.None, "", TestName = "TC-03-20")]
+        [TestCase(EvacuationReason.FireTooLarge, "level_60", TestName = "TC-03-21")]
+        [TestCase(EvacuationReason.AgentEmpty, "agent_empty", TestName = "TC-03-22")]
+        [TestCase(EvacuationReason.CriticalError, "critical_error", TestName = "TC-03-23")]
+        [TestCase(EvacuationReason.TimeLimit, "over_60_seconds", TestName = "TC-03-24")]
+        public void ReasonCode(EvacuationReason reason, string code)
+        {
+            Assert.That(FireModel.ReasonCode(reason), Is.EqualTo(code));
+        }
+
         [TestCase(39, EvacuationReason.None, TestName = "TC-03-04")]
         [TestCase(40, EvacuationReason.FireTooLarge, TestName = "TC-03-05")]
         [TestCase(41, EvacuationReason.FireTooLarge, TestName = "TC-03-06")]
