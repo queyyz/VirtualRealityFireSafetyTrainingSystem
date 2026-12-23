@@ -1,0 +1,39 @@
+# รัน unit test ของกฎการฝึกทุก pull request (D15 ของรายวิชา ENGSE601)
+# โค้ดกฎอยู่ในคลังส่วนตัว จึงดึงเฉพาะโฟลเดอร์ Core ด้วย deploy key แบบอ่านอย่างเดียว
+name: test
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CORE: Assets/FireSafetyTraining/Scripts/Core
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: ดึงโค้ดกฎจากคลังส่วนตัว
+        uses: actions/checkout@v4
+        with:
+          repository: queyyz/DisasterSimulater
+          ref: b707c4936c8e157a2a438c3863e43449207badca
+          ssh-key: ${{ secrets.GAME_DEPLOY_KEY }}
+          persist-credentials: false
+          path: game
+          sparse-checkout: /${{ env.CORE }}/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - name: unit test (quality gate)
+        run: dotnet test tests/VRFireSafety.Core.Tests
+        env:
+          VRFS_CORE_DIR: ${{ github.workspace }}/game/${{ env.CORE }}
