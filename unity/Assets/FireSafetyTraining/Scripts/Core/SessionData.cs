@@ -20,7 +20,31 @@ namespace VRFireSafety.Core
         public string result;
     }
 
-    /// <summary>Session + Score from the data dictionary (section 5.2), flattened for saving and CSV.</summary>
+    /// <summary>The comfort settings the session was played with (FR-05.03).</summary>
+    [Serializable]
+    public sealed class ComfortSettings
+    {
+        public double move_speed;
+        public int snap_turn;
+        public bool vignette;
+        public int volume;
+    }
+
+    /// <summary>One of the five components of a score. No applicable items = N/A; the score is then 0 and must not be read.</summary>
+    [Serializable]
+    public sealed class ComponentScore
+    {
+        public string component_id;
+        public double weight;
+        public int passed;
+        public int applicable;
+        public double score;
+    }
+
+    /// <summary>
+    /// Session + Score from the data dictionary (section 5.2), flattened for saving and CSV. Unity's JsonUtility cannot
+    /// write null: an empty text stands for "no value", and the score fields only count when has_score is true.
+    /// </summary>
     [Serializable]
     public sealed class SessionRecord
     {
@@ -28,20 +52,26 @@ namespace VRFireSafety.Core
         public string training_run_id;
         public string participant_id;
         public string scenario_id;
+        /// <summary>training or evaluation.</summary>
         public string mode;
         public string start_time;
         public string end_time;
         public double paused_duration;
+        /// <summary>lesson_completed, passed, needs_practice, safety_terminated, aborted or incomplete.</summary>
         public string status;
+        /// <summary>Only for an aborted session: discomfort, not_willing, device_problem or unspecified (FR-05.05).</summary>
         public string stop_reason;
-        public string comfort_settings;
-        public string component_scores;
-        public string applicable_weight;
-        /// <summary>Empty when there is no score (L0, aborted, incomplete).</summary>
-        public string total_score;
+        public ComfortSettings comfort_settings = new ComfortSettings();
+        /// <summary>False when there is no score (L0, aborted, incomplete).</summary>
+        public bool has_score;
+        public List<ComponentScore> component_scores = new List<ComponentScore>();
+        public double applicable_weight;
+        /// <summary>Not rounded, so the pass mark of 80 can be checked again from the file (FR-04.04).</summary>
+        public double total_score;
         public bool critical_error;
+        /// <summary>Same as status for a scored session, otherwise empty.</summary>
         public string outcome;
-        public string feedback;
+        public List<string> feedback = new List<string>();
         public string rule_version;
         public List<BehaviorEvent> events = new List<BehaviorEvent>();
     }

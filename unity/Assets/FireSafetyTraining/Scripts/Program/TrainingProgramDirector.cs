@@ -218,7 +218,7 @@ namespace FireSafetyTraining
 
         private bool MustEvacuate()
         {
-            return ProposalTrainingSession.Active != null && ProposalTrainingSession.Active.Record.status != "extinguished";
+            return ProposalTrainingSession.Active != null && !ProposalTrainingSession.Active.FireIsOut;
         }
 
         private string ContinueLabel()
@@ -284,11 +284,10 @@ namespace FireSafetyTraining
         {
             if (!IsStageRunning()) return;
             aborted = true;
-            const string note = "ผู้ฝึกเลือกยุติ";
             RuleCore.SessionRecord record;
-            if (lesson != null) { lesson.Abort("trainee", note); record = lesson.Record; }
-            else if (Evacuation != null) { Evacuation.Abort("trainee", note); record = Evacuation.Record; }
-            else { ProposalTrainingSession.Active.Abort("trainee", note); record = ProposalTrainingSession.Active.Record; }
+            if (lesson != null) { lesson.Abort("trainee"); record = lesson.Record; }
+            else if (Evacuation != null) { Evacuation.Abort("trainee"); record = Evacuation.Record; }
+            else { ProposalTrainingSession.Active.Abort("trainee"); record = ProposalTrainingSession.Active.Record; }
             TrainingMenus.Aborted(record);
         }
     }

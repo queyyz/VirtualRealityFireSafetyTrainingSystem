@@ -52,7 +52,6 @@ namespace VRFireSafety.Core
         private double reigniteRate;       // level per second on top of the normal growth
         private bool spreadAppliedThisBurst;
         private bool sprayBlocked;
-        private List<ExtinguisherType> usable; // suitable extinguishers in the scene, null = unknown
 
         public FireModel(FireClass fireClass, FireModelSettings settings)
         {
@@ -94,29 +93,6 @@ namespace VRFireSafety.Core
             hasExtinguisher = true;
         }
 
-        /// <summary>
-        /// Tell the model which extinguishers the scene has. The "agent empty" warning then waits until every
-        /// suitable one is empty (FR-02.06), because the trainee may still take another (FR-02.11).
-        /// </summary>
-        public void SetAvailable(IEnumerable<ExtinguisherType> types)
-        {
-            usable = new List<ExtinguisherType>();
-            foreach (ExtinguisherType t in types)
-                if (ExtinguisherRules.IsSuitable(FireClass, t) && !usable.Contains(t)) usable.Add(t);
-            if (usable.Count == 0) usable = null; // nothing here can put it out: judge the held extinguisher
-        }
-
-        private bool NoUsableAgentLeft()
-        {
-            if (usable == null) return hasExtinguisher && AgentRemaining <= 0;
-            foreach (ExtinguisherType t in usable)
-            {
-                double left;
-                if (!agentLeft.TryGetValue(t, out left) || left > 0) return false;
-            }
-            return true;
-        }
-
         public void UnequipExtinguisher()
         {
             hasExtinguisher = false;
@@ -148,7 +124,15 @@ namespace VRFireSafety.Core
 
                 SprayEffect effect = ExtinguisherRules.GetEffect(FireClass, current);
                 result.Effect = effect;
-                if (onFire)
+                if (effect == SprayEffect.Critical)
+                {
+                    // FR-02.09: using it at all is the mistake, so it counts from the start of the spray, hit or miss.
+                    if (onFire && FireClass == FireClass.K) Level += settings.SpreadJump;
+                    CriticalErrorOccurred = true;
+                    sprayBlocked = true;
+                    result.CriticalApplied = true;
+                }
+                else if (onFire)
                 {
                     double rate = settings.CorrectSuppressionPerSecond * (onBase ? 1.0 : settings.OffBaseFactor) * used;
                     switch (effect)
@@ -175,12 +159,6 @@ namespace VRFireSafety.Core
                                 spreadAppliedThisBurst = true;
                                 result.SpreadApplied = true;
                             }
-                            break;
-                        case SprayEffect.Critical:
-                            if (FireClass == FireClass.K) Level += settings.SpreadJump;
-                            CriticalErrorOccurred = true;
-                            sprayBlocked = true;
-                            result.CriticalApplied = true;
                             break;
                     }
                 }
@@ -258,9 +236,23 @@ namespace VRFireSafety.Core
         {
             if (CriticalErrorOccurred) return EvacuationReason.CriticalError;
             if (Level >= settings.EvacuateLevel) return EvacuationReason.FireTooLarge;
-            if (NoUsableAgentLeft()) return EvacuationReason.AgentEmpty;
+            // FR-02.06: the extinguisher in use is empty and the fire still burns.
+            if (hasExtinguisher && AgentRemaining <= 0) return EvacuationReason.AgentEmpty;
             if (Elapsed > settings.EvacuateAfterSeconds) return EvacuationReason.TimeLimit;
             return EvacuationReason.None;
+        }
+
+        /// <summary>The reason as it is logged (FireState.warning in openapi.yaml).</summary>
+        public static string ReasonCode(EvacuationReason reason)
+        {
+            switch (reason)
+            {
+                case EvacuationReason.FireTooLarge: return "level_60";
+                case EvacuationReason.AgentEmpty: return "agent_empty";
+                case EvacuationReason.CriticalError: return "critical_error";
+                case EvacuationReason.TimeLimit: return "over_60_seconds";
+            }
+            return "";
         }
 
         public static string ThaiReason(EvacuationReason reason)

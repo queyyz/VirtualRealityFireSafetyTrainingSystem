@@ -103,6 +103,7 @@ namespace FireSafetyTraining
         public bool AlarmRaised => alarmRaised;
         public double FireLevel => model != null ? model.Level : 0;
         public bool IsFinished => phase == Phase.Finished;
+        public bool FireIsOut => model != null && model.Extinguished;
         public bool HasBegun => phase != Phase.Intro;
         public RuleCore.SessionRecord Record => record;
 
@@ -216,10 +217,6 @@ namespace FireSafetyTraining
             TrainingRuleSettings rules = TrainingRuleSettings.Current;
             model = new RuleCore.FireModel(fireClass, rules.ToCore());
             driver.SetBaseHeight(rules.baseHeight);
-            var available = new List<RuleCore.ExtinguisherType>();
-            foreach (SprayController c in controllers) // the hotbar offers only the active ones
-                if (c.gameObject.activeInHierarchy) available.Add(ProposalRules.ToCore(TypeOf(c)));
-            model.SetAvailable(available);
             sheet = RuleCore.StageScoring.CreateFireSheet();
             pass = new RuleCore.PassSequence();
 
@@ -247,7 +244,7 @@ namespace FireSafetyTraining
 
             driver.Apply(model.Level, false);
             FireExtinguisherInventory.InputLocked = true;
-            Event("session_start", null, null, fireClass.ToString());
+            Event("session_started", SessionBook.Display, null, fireClass.ToString());
             ShowPanel(
                 (config != null ? config.Title + "\n\n" + config.Mission + "\n\n" : "ภารกิจฝึกดับเพลิง\n\n") +
                 "ดูว่าไฟไหม้อะไร แล้วตัดสินใจ: จะดับเอง หรือจะอพยพ\n\n" +
@@ -265,7 +262,7 @@ namespace FireSafetyTraining
             // A scene left before the trainee pressed "start" is not a session and is not saved.
             if (record != null && !saved && phase != Phase.Intro)
             {
-                Abort("scene_closed", "ออกจากฉากก่อนจบด่าน");
+                Abort("scene_closed");
             }
             journal?.Dispose();
 
@@ -311,13 +308,13 @@ namespace FireSafetyTraining
                     {
                         helpPause = true;
                         LockAll();
-                        Event("pause", null, null, null);
+                        Event("session_paused", null, null, null);
                     }
                     return; // this frame was simulated, not paused
                 }
                 if (phase == Phase.EvacuateConfirm || phase == Phase.WarningChoice)
                 {
-                    if (!choicePause) Event("pause", null, null, null);
+                    if (!choicePause) Event("session_paused", null, null, null);
                     choicePause = true;
                 }
                 if (phase != Phase.Intro && phase != Phase.Finished)
@@ -327,7 +324,7 @@ namespace FireSafetyTraining
             if (choicePause)
             {
                 choicePause = false;
-                Event("resume", null, null, null);
+                Event("session_resumed", null, null, null);
             }
             if (helpPause)
             {
@@ -346,7 +343,7 @@ namespace FireSafetyTraining
                         held.SprayLocked = MustStayLocked(held);
                 }
                 pausedSeconds += Time.deltaTime;
-                Event("resume", null, null, null);
+                Event("session_resumed", null, null, null);
                 return;
             }
 
@@ -360,20 +357,18 @@ namespace FireSafetyTraining
                     break;
                 case Phase.EvacuateConfirm:
                     pausedSeconds += Time.deltaTime; // the fire is frozen while the question is open
-                    if (Pressed(yesAction)) Evacuate();
+                    if (Pressed(yesAction)) Evacuate(RuleCore.FireStageEnd.EvacuatedByChoice);
                     else if (Pressed(noAction)) Resume();
                     break;
                 case Phase.WarningChoice:
                     TickWarning(Time.deltaTime);
                     if (Pressed(yesAction))
                     {
-                        sheet.SetOnce(RuleCore.StageScoring.ItemHeedWarning, RuleCore.ItemResult.Passed);
                         Event("warning_response", null, null, "evacuate");
-                        Evacuate();
+                        Evacuate(RuleCore.FireStageEnd.EvacuatedAfterWarning);
                     }
                     else if (Pressed(noAction))
                     {
-                        sheet.SetOnce(RuleCore.StageScoring.ItemHeedWarning, RuleCore.ItemResult.Failed);
                         Event("warning_response", null, null, "continue_firefighting");
                         FinishSafetyTermination();
                     }
@@ -403,7 +398,7 @@ namespace FireSafetyTraining
             HidePanel();
             // The session starts when the trainee presses start, not while the intro is being read.
             record.start_time = RuleCore.Ids.Now();
-            record.comfort_settings = TrainingComfort.Summary();
+            record.comfort_settings = TrainingComfort.ToRecord();
             journal = SessionJournal.Start(record, log);
             FireExtinguisherInventory.InputLocked = false;
             // Every extinguisher stays locked; TickActive releases only the one the trainee holds.
@@ -455,12 +450,12 @@ namespace FireSafetyTraining
         }
 
         /// <summary>Stops without a score (FR-05.02). The reason can be filled in later by the evaluator.</summary>
-        public void Abort(string source, string note)
+        public void Abort(string source)
         {
             if (saved || phase == Phase.Intro) return;
-            Event("session_abort", null, null, source);
+            Event("session_aborted", null, null, source);
             var end = new RuleCore.StageEndState { Aborted = true, CriticalError = model != null && model.CriticalErrorOccurred };
-            Finish(end, "aborted", note, false);
+            Finish(end, "aborted", "", false);
             phase = Phase.Finished;
             HidePanel();
             LockAll();
@@ -493,7 +488,7 @@ namespace FireSafetyTraining
             if (spraying != wasSpraying)
             {
                 wasSpraying = spraying;
-                Event(spraying ? "spray_start" : "spray_stop", ObjectId(actor), null, null);
+                Event(spraying ? "spray_started" : "spray_stopped", ObjectId(actor), null, null);
             }
             if (onFire) Progress();
             if (spraying && !sprayedOnce)
@@ -502,7 +497,7 @@ namespace FireSafetyTraining
                 if (sheet.IsPending(RuleCore.StageScoring.ItemAlarm))
                 {
                     sheet.SetOnce(RuleCore.StageScoring.ItemAlarm, RuleCore.ItemResult.Failed);
-                    Event("error", "alarm_button", null, "sprayed_without_alarm");
+                    Event("violation", "alarm_button", null, "sprayed_without_alarm");
                 }
             }
 
@@ -519,7 +514,7 @@ namespace FireSafetyTraining
             if (tick.SpreadApplied)
                 Event("fire_spread", ObjectId(actor), null, "+" + model.Settings.SpreadJump.ToString(CultureInfo.InvariantCulture));
             if (tick.Reignited)
-                Event("fire_reignite", ObjectId(actor), null, "half_effect_extinguisher");
+                Event("fire_reignited", ObjectId(actor), null, "half_effect_extinguisher");
             if (tick.CriticalApplied)
             {
                 LockAll();
@@ -537,7 +532,7 @@ namespace FireSafetyTraining
 
             if (tick.NewWarning != RuleCore.EvacuationReason.None)
             {
-                Event("evacuation_warning", null, null, tick.NewWarning.ToString());
+                Event("warning", null, null, RuleCore.FireModel.ReasonCode(tick.NewWarning));
                 phase = Phase.WarningChoice;
                 LockAll();
                 ShowPanel("ระบบแนะนำให้อพยพ\n\n" + RuleCore.FireModel.ThaiReason(tick.NewWarning) +
@@ -560,7 +555,7 @@ namespace FireSafetyTraining
                 if (held != null)
                 {
                     model.EquipExtinguisher(ProposalRules.ToCore(TypeOf(held)));
-                    Event("extinguisher_equipped", ObjectId(held), null, null);
+                    Event("ext_picked", ObjectId(held), null, null);
                 }
                 else
                 {
@@ -577,7 +572,7 @@ namespace FireSafetyTraining
             {
                 confirmed.Add(held);
                 JudgeChoice(held, sheet.IsPending(RuleCore.StageScoring.ItemFirstExtinguisher)
-                    ? "extinguisher_confirmed" : "extinguisher_correction");
+                    ? "ext_confirmed" : "ext_corrected");
             }
             bool ready = config == null || held == null || confirmed.Contains(held);
 
@@ -662,7 +657,7 @@ namespace FireSafetyTraining
             if (held != null || simTime > LookWithinSeconds)
             {
                 sheet.SetOnce(RuleCore.StageScoring.ItemLookAtFire, RuleCore.ItemResult.Failed);
-                Event("error", "fire", null, held != null ? "took_extinguisher_without_looking" : "did_not_look_in_time");
+                Event("violation", "fire", null, held != null ? "took_extinguisher_without_looking" : "did_not_look_in_time");
                 return;
             }
             Camera view = Camera.main;
@@ -671,16 +666,16 @@ namespace FireSafetyTraining
             lookTime = Vector3.Angle(view.transform.forward, toFire) <= LookAngle ? lookTime + dt : 0f;
             if (lookTime < LookSeconds) return;
             sheet.SetOnce(RuleCore.StageScoring.ItemLookAtFire, RuleCore.ItemResult.Passed);
-            Event("look_at_fire", "fire", null, null);
+            Event("fire_looked_at", "fire", null, null);
         }
 
         private void TrackZone()
         {
             string zone = config != null && config.Zone != null ? config.Zone() : null;
             if (zone == null || zone == lastZone) return;
-            if (lastZone != null) Event("zone_exit", null, null, null);
+            if (lastZone != null) Event("zone_exited", null, null, null);
             lastZone = zone;
-            Event("zone_enter", null, null, null);
+            Event("zone_entered", null, null, null);
         }
 
         private string NextHint(SprayController held)
@@ -689,7 +684,6 @@ namespace FireSafetyTraining
             if (held == null) return "เลือกถังด้วย 1-6 (VR: A/B) หรืออพยพด้วย " + TrainingInput.EvacuateLabel;
             if (config != null && !confirmed.Contains(held)) return "ยืนยันถังที่ถืออยู่ (" + TrainingInput.UseLabel + ") หรือเปลี่ยนถัง";
             if (!held.IsPinPulled) return "ดึงสลัก (R / Grip ซ้าย)";
-            if (model.AgentRemaining <= 0) return "ถังนี้หมดแล้ว หยิบถังอื่นหรืออพยพ";
             return "เล็งหัวฉีดที่ฐานไฟ บีบค้าง แล้วส่ายซ้าย-ขวา";
         }
 
@@ -698,7 +692,7 @@ namespace FireSafetyTraining
         {
             simTime += dt;
             if (model.Tick(dt, false, false, false).Reignited)
-                Event("fire_reignite", ObjectId(current), null, "half_effect_extinguisher");
+                Event("fire_reignited", ObjectId(current), null, "half_effect_extinguisher");
             driver.Apply(model.Level, model.Extinguished);
 
             if (Time.unscaledTime >= nextStatusTime)
@@ -799,64 +793,34 @@ namespace FireSafetyTraining
 
         // ---------------------------------------------------------------- endings
 
-        private void Evacuate()
+        private void Evacuate(RuleCore.FireStageEnd how)
         {
-            sheet.SetOnce(RuleCore.StageScoring.ItemHeedWarning, RuleCore.ItemResult.Passed);
-            sheet.SetOnce(RuleCore.StageScoring.ItemSafeDecision, RuleCore.ItemResult.Passed);
             bool equipmentAssessed = !sheet.IsPending(RuleCore.StageScoring.ItemFirstExtinguisher);
-            MarkNotReachedNotApplicable();
-            Event("evacuate", null, null, null);
+            Event("evacuate_chosen", null, null, null);
 
-            var end = new RuleCore.StageEndState { GoalsMet = true, CriticalError = model.CriticalErrorOccurred };
-            Finish(end, "evacuated", equipmentAssessed
+            RuleCore.StageEndState end = RuleCore.StageScoring.FinishFireStage(sheet, pass, how, model.CriticalErrorOccurred);
+            Finish(end, "evacuate", equipmentAssessed
                 ? "เลือกอพยพได้เหมาะสม"
                 : "เลือกอพยพได้เหมาะสม ยังไม่ได้ประเมินการใช้อุปกรณ์", true);
         }
 
         private void FinishExtinguished()
         {
-            pass.FailPending();
-            for (int i = 0; i < RuleCore.PassSequence.StepCount; i++)
-            {
-                var step = (RuleCore.PassStep)i;
-                sheet.SetOnce(RuleCore.PassSequence.ItemId(step), pass.GetResult(step));
-            }
-            sheet.SetOnce(RuleCore.StageScoring.ItemHeedWarning, RuleCore.ItemResult.Passed);
-            sheet.SetOnce(RuleCore.StageScoring.ItemSafeDecision, RuleCore.ItemResult.Passed);
-            Event("fire_extinguished", null, null, null);
+            Event("fire_out", null, null, null);
 
-            var end = new RuleCore.StageEndState { GoalsMet = true, CriticalError = model.CriticalErrorOccurred };
-            Finish(end, "extinguished", "ไฟดับสนิท", true);
+            RuleCore.StageEndState end = RuleCore.StageScoring.FinishFireStage(sheet, pass, RuleCore.FireStageEnd.Extinguished, model.CriticalErrorOccurred);
+            Finish(end, "fire_out", "ไฟดับสนิท", true);
         }
 
         private void FinishSafetyTermination()
         {
-            sheet.SetOnce(RuleCore.StageScoring.ItemSafeDecision, RuleCore.ItemResult.Failed);
-            MarkNotReachedNotApplicable();
-            var end = new RuleCore.StageEndState
-            {
-                SafetyTerminated = true,
-                SafetyReason = "ยืนยันดับไฟต่อหลังระบบเตือนให้อพยพ (" + RuleCore.FireModel.ThaiReason(model.Warning) + ")",
-                CriticalError = model.CriticalErrorOccurred,
-                GoalsMet = false
-            };
-            Finish(end, "safety_terminated", "ระบบยุติการดับไฟเพื่อความปลอดภัย", true);
+            RuleCore.StageEndState end = RuleCore.StageScoring.FinishFireStage(sheet, pass, RuleCore.FireStageEnd.ContinuedAfterWarning, model.CriticalErrorOccurred);
+            end.SafetyReason = "ยืนยันดับไฟต่อหลังระบบเตือนให้อพยพ (" + RuleCore.FireModel.ThaiReason(model.Warning) + ")";
+            Finish(end, "continue_after_warning", "ระบบยุติการดับไฟเพื่อความปลอดภัย", true);
         }
 
-        /// <summary>Equipment and PASS items the trainee never reached because they left by an allowed path are N/A.</summary>
-        private void MarkNotReachedNotApplicable()
-        {
-            sheet.MarkPendingNotApplicable(RuleCore.StageScoring.FireEquipment);
-            pass.MarkPendingNotApplicable();
-            for (int i = 0; i < RuleCore.PassSequence.StepCount; i++)
-            {
-                string id = RuleCore.PassSequence.ItemId((RuleCore.PassStep)i);
-                if (sheet.IsPending(id))
-                    sheet.SetOnce(id, RuleCore.ItemResult.NotApplicable);
-            }
-        }
-
-        private void Finish(RuleCore.StageEndState end, string status, string note, bool showResult)
+        /// <param name="endReason">EndReason of the module contract (openapi.yaml).</param>
+        private void Finish(RuleCore.StageEndState end, string endReason, string note, bool showResult)
         {
             if (saved)
                 return;
@@ -865,10 +829,8 @@ namespace FireSafetyTraining
             RuleCore.ScoreResult result = RuleCore.ScoreCalculator.Compute(sheet, end);
             record.end_time = RuleCore.Ids.Now();
             record.paused_duration = System.Math.Round(pausedSeconds, 3);
-            record.status = status;
-            record.stop_reason = note;
             SessionBook.FillScore(record, sheet, result, end);
-            Event("stage_end", null, null, status);
+            Event("session_ended", null, null, endReason);
 
             bool stored = ProposalDataStore.TrySaveAndExport(record, out string storeMessage);
             journal?.Finish(ProposalDataStore.IsSaved(record.session_id));
@@ -954,8 +916,7 @@ namespace FireSafetyTraining
             {
                 sb.Append("  |  ").Append(RuleCore.ExtinguisherRules.ThaiName(ProposalRules.ToCore(TypeOf(held))));
                 sb.Append(" สารเหลือ ").Append(model.AgentRemaining.ToString("0.0", CultureInfo.InvariantCulture)).Append(" วิ");
-                if (model.AgentRemaining <= 0) sb.Append("  |  ถังหมด หยิบถังอื่นหรืออพยพ");
-                else if (config != null && !confirmed.Contains(held)) sb.Append("  |  ยืนยันถัง: ").Append(TrainingInput.UseLabel);
+                if (config != null && !confirmed.Contains(held)) sb.Append("  |  ยืนยันถัง: ").Append(TrainingInput.UseLabel);
                 else if (!held.IsPinPulled) sb.Append("  |  ยังไม่ดึงสลัก (R)");
             }
             sb.Append("  |  อพยพ: ").Append(TrainingInput.EvacuateLabel);

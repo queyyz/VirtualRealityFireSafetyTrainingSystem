@@ -127,9 +127,6 @@ namespace FireSafetyTraining
                     RuleCore.BehaviorEvent last = record.events.Count > 0 ? record.events[record.events.Count - 1] : null;
                     record.end_time = last != null ? last.wall_time : record.start_time;
                     record.status = "incomplete";
-                    record.stop_reason = "แอปปิดก่อนจบด่าน";
-                    record.outcome = RuleCore.SessionOutcome.Incomplete.ToString();
-                    record.total_score = "";
                     foreach (RuleCore.BehaviorEvent e in record.events)
                         if (e.event_type == "critical_error") record.critical_error = true;
                     ProposalDataStore.TrySaveAndExport(record, out _);
@@ -194,6 +191,9 @@ namespace FireSafetyTraining
             journal = SessionJournal.Start(Record, log);
         }
 
+        /// <summary>What the trainee sees the game on, logged with the start event.</summary>
+        public static string Display => UnityEngine.XR.XRSettings.isDeviceActive ? "vr" : "desktop";
+
         public static RuleCore.SessionRecord NewRecord(SessionTicket ticket)
         {
             string id = RuleCore.Ids.NewSessionId();
@@ -204,9 +204,10 @@ namespace FireSafetyTraining
                 training_run_id = ticket.RunId,
                 participant_id = ticket.ParticipantId ?? "",
                 scenario_id = ticket.ScenarioId,
-                mode = UnityEngine.XR.XRSettings.isDeviceActive ? "vr" : "desktop",
+                mode = TrainingProgram.IsEvaluation ? "evaluation" : "training",
                 start_time = RuleCore.Ids.Now(),
-                comfort_settings = TrainingComfort.Summary(),
+                status = "in_progress",
+                comfort_settings = TrainingComfort.ToRecord(),
                 rule_version = TrainingRuleSettings.Current.ruleVersion
             };
         }
@@ -217,8 +218,9 @@ namespace FireSafetyTraining
         }
 
         /// <summary>Scores (unless there is no sheet), saves and exports. Returns the score or null.</summary>
-        public RuleCore.ScoreResult Finish(double time, RuleCore.ScoreSheet sheet, RuleCore.StageEndState end, string status,
-            string note, double pausedSeconds, out bool stored, out string storeMessage)
+        /// <param name="endReason">EndReason of the module contract (openapi.yaml), e.g. assembly.</param>
+        public RuleCore.ScoreResult Finish(double time, RuleCore.ScoreSheet sheet, RuleCore.StageEndState end, string endReason,
+            double pausedSeconds, out bool stored, out string storeMessage)
         {
             stored = false;
             storeMessage = "";
@@ -232,14 +234,11 @@ namespace FireSafetyTraining
             }
             else
             {
-                Record.outcome = end.Aborted ? RuleCore.SessionOutcome.Aborted.ToString() : "NotScored";
-                Record.total_score = "";
+                Record.status = end.Aborted ? RuleCore.ScoreCalculator.StatusCode(RuleCore.SessionOutcome.Aborted) : "lesson_completed";
             }
             Record.end_time = RuleCore.Ids.Now();
             Record.paused_duration = Math.Round(pausedSeconds, 3);
-            Record.status = status;
-            Record.stop_reason = note;
-            Event(time, "stage_end", null, null, status);
+            Event(time, "session_ended", null, null, endReason);
             finished = true;
             stored = ProposalDataStore.TrySaveAndExport(Record, out storeMessage);
             journal.Finish(ProposalDataStore.IsSaved(Record.session_id));
@@ -248,12 +247,15 @@ namespace FireSafetyTraining
 
         public static void FillScore(RuleCore.SessionRecord record, RuleCore.ScoreSheet sheet, RuleCore.ScoreResult result, RuleCore.StageEndState end)
         {
-            record.component_scores = end.Aborted ? "" : sheet.ComponentSummary(); // an aborted stage is not judged
-            record.applicable_weight = result.ApplicableWeight.ToString("0.##", CultureInfo.InvariantCulture);
-            record.total_score = result.HasScore ? result.DisplayTotal.ToString("0.0", CultureInfo.InvariantCulture) : "";
+            record.status = RuleCore.ScoreCalculator.StatusCode(result.Outcome);
             record.critical_error = end.CriticalError;
-            record.outcome = result.Outcome.ToString();
-            record.feedback = string.Join(" | ", result.Feedback.ToArray());
+            record.has_score = result.HasScore;
+            if (!result.HasScore) return; // aborted or incomplete: not judged
+            record.component_scores = sheet.ToRecord();
+            record.applicable_weight = result.ApplicableWeight;
+            record.total_score = result.RawTotal;
+            record.outcome = record.status;
+            record.feedback = result.Feedback;
         }
 
         /// <summary>The result as the trainee reads it (FR-04.05).</summary>

@@ -100,7 +100,7 @@ namespace FireSafetyTraining
             v.Route.Add(new Vector3(26.5f, 0f, -1.5f));
             v.Route.Add(new Vector3(31.5f, 0f, -1.5f));
 
-            v.SmokeArea = new StageZone("corridor_smoke", new Vector3(-20f, FloorY - 1f, -3f), new Vector3(10f, FloorY + 4f, -0.2f));
+            v.SmokeArea = new StageZone("corridor_smoke", new Vector3(-20f, FloorY - 1f, -3f), new Vector3(SmokeEnd(place), FloorY + 4f, -0.2f));
             v.WarningArea = new StageZone("main_stairs_warning", new Vector3(-12f, FloorY - 1f, -3f), new Vector3(-7f, FloorY + 4f, 0f));
             v.HazardArea = new StageZone("main_stairs_fire", new Vector3(-20f, FloorY - 1f, -3f), new Vector3(-12f, FloorY + 4f, 0f));
             v.FireStairs = new StageZone("fire_stairs", new Vector3(16.2f, -1f, -3.2f), new Vector3(26.5f, 8f, 0.2f));
@@ -556,6 +556,15 @@ namespace FireSafetyTraining
             Put("city:Building Sky_small_color02", new Vector3(98f, 0f, 14f), -90f, default, false);
         }
 
+        /// <summary>
+        /// How far east the corridor smoke reaches. E1 is passed only without walking into smoke (FR-04.04), so there it
+        /// ends before the room door (x = 3) and the way out is clear; in E2 the trainee has to stay low in it.
+        /// </summary>
+        private static float SmokeEnd(RuleCore.Venue place)
+        {
+            return place == RuleCore.Venue.Classroom ? 0f : 10f;
+        }
+
         private void BuildEvacuationHazards(RuleCore.Venue place, Vector3 corner)
         {
             SceneryFire.Create("StairFire", Root, new Vector3(-15f, FloorY, -1.5f), new Vector3(3f, 0f, 2.4f), 90f);
@@ -575,7 +584,8 @@ namespace FireSafetyTraining
             if (place != RuleCore.Venue.Classroom)
                 HazardSideRoom = new StageZone("side_room_fire", new Vector3(-15f, FloorY - 1f, 0f), new Vector3(-7f, FloorY + 4f, 6f));
             foreach (float x in new[] { -13f, -8f, -3f, 2f, 7f })
-                Smoke.Add(WorldKit.Smoke(Root, new Vector3(x, 6.7f, -1.5f), new Vector3(5f, 2.6f, 0.1f), x < -5f ? 14f : 6f));
+                if (x < SmokeEnd(place))
+                    Smoke.Add(WorldKit.Smoke(Root, new Vector3(x, 6.7f, -1.5f), new Vector3(5f, 2.6f, 0.1f), x < -5f ? 14f : 6f));
         }
 
         // ---------------------------------------------------------------- walls

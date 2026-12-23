@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace VRFireSafety.Core
 {
@@ -22,8 +20,6 @@ namespace VRFireSafety.Core
         public string Id;
         public string Label;
         public double Weight;
-        /// <summary>Points lost per failed item (FR-04.10); 0 = the weight is shared equally between the items.</summary>
-        public double PenaltyPerFail;
         public readonly List<ScoreItem> Items = new List<ScoreItem>();
 
         public int ApplicableCount
@@ -48,14 +44,13 @@ namespace VRFireSafety.Core
 
         public bool IsApplicable { get { return ApplicableCount > 0; } }
 
-        /// <summary>weight × passed ÷ items that must be checked on this path, or a fixed loss per failed item.</summary>
+        /// <summary>weight × passed ÷ items that must be checked on this path (FR-04.02).</summary>
         public double Earned
         {
             get
             {
                 int applicable = ApplicableCount;
                 if (applicable == 0) return 0;
-                if (PenaltyPerFail > 0) return Math.Max(0, Weight - PenaltyPerFail * (applicable - PassedCount));
                 return Weight * PassedCount / applicable;
             }
         }
@@ -126,18 +121,13 @@ namespace VRFireSafety.Core
                     if (item.Result == ItemResult.Pending) item.Result = ItemResult.Failed;
         }
 
-        /// <summary>Compact text for CSV, e.g. "assess=20/20;equipment=N/A".</summary>
-        public string ComponentSummary()
+        /// <summary>The components as they are saved (SDD table 5).</summary>
+        public List<ComponentScore> ToRecord()
         {
-            var sb = new StringBuilder();
+            var list = new List<ComponentScore>();
             foreach (var c in Components)
-            {
-                if (sb.Length > 0) sb.Append(';');
-                sb.Append(c.Id).Append('=');
-                if (!c.IsApplicable) sb.Append("N/A");
-                else sb.Append(c.Earned.ToString("0.##", CultureInfo.InvariantCulture)).Append('/').Append(c.Weight.ToString("0.##", CultureInfo.InvariantCulture));
-            }
-            return sb.ToString();
+                list.Add(new ComponentScore { component_id = c.Id, weight = c.Weight, passed = c.PassedCount, applicable = c.ApplicableCount, score = c.Earned });
+            return list;
         }
     }
 
@@ -224,6 +214,19 @@ namespace VRFireSafety.Core
                 else r.OutcomeReason = "คะแนนยังไม่ถึง 80";
             }
             return r;
+        }
+
+        /// <summary>The status as it is saved (SDD table 5).</summary>
+        public static string StatusCode(SessionOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case SessionOutcome.Pass: return "passed";
+                case SessionOutcome.NeedsPractice: return "needs_practice";
+                case SessionOutcome.SafetyTermination: return "safety_terminated";
+                case SessionOutcome.Aborted: return "aborted";
+                default: return "incomplete";
+            }
         }
 
         public static string ThaiOutcome(SessionOutcome outcome)

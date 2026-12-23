@@ -46,7 +46,7 @@ namespace VRFireSafety.Integration
         {
             var t = Tracker("E2");
             ReplayTests.Walk(t, Path("[[0,\"room\"],[5,\"corridor\"],[8,\"" + zone + "\"],[12,\"corridor\"],[20,\"assembly\"]]"), 2);
-            Assert.That(log.Where(x => x.StartsWith("error:")), Is.EqualTo(new[] { "error:" + error }));
+            Assert.That(log.Where(x => x.StartsWith("violation:")), Is.EqualTo(new[] { "violation:" + error }));
         }
 
         [TestCase(TestName = "IT-03-05 (TC-08-06)")]
@@ -54,7 +54,7 @@ namespace VRFireSafety.Integration
         {
             var t = Tracker("E2");
             ReplayTests.Walk(t, Path("[[0,\"room\"],[5,\"corridor\"],[8,\"smoke_low\"],[9,\"corridor\"],[20,\"assembly\"]]"), 2);
-            Assert.That(log.Where(x => x.StartsWith("error:")), Is.Empty);
+            Assert.That(log.Where(x => x.StartsWith("violation:")), Is.Empty);
         }
 
         [TestCase(TestName = "IT-03-06 (TC-08-07)")]
@@ -98,7 +98,30 @@ namespace VRFireSafety.Integration
             var warning = t.Sheet.FindComponent(StageScoring.EvacWarning);
             var differences = new List<string>();
             if (warning.ApplicableCount != 2 || warning.PassedCount != 1) differences.Add("warning items " + warning.PassedCount + "/" + warning.ApplicableCount + ", expected 1/2");
-            TestData.Report(differences, "DEF-06", "warning items 0/1, expected 1/2");
+            TestData.Report(differences);
+        }
+
+        [TestCase(FireStageEnd.Extinguished, ItemResult.NotApplicable, ItemResult.Passed, TestName = "IT-03-12 (FR-04.03) fire out")]
+        [TestCase(FireStageEnd.EvacuatedByChoice, ItemResult.NotApplicable, ItemResult.Passed, TestName = "IT-03-12 (FR-04.03) evacuated by choice")]
+        [TestCase(FireStageEnd.EvacuatedAfterWarning, ItemResult.Passed, ItemResult.Passed, TestName = "IT-03-12 (FR-04.03) evacuated after the warning")]
+        [TestCase(FireStageEnd.ContinuedAfterWarning, ItemResult.Failed, ItemResult.Failed, TestName = "IT-03-12 (FR-04.03) went on after the warning")]
+        public void FireStage_WarningItemOnlyCountsAfterAWarning(FireStageEnd how, ItemResult warning, ItemResult decision)
+        {
+            var sheet = StageScoring.CreateFireSheet();
+            StageEndState end = StageScoring.FinishFireStage(sheet, new PassSequence(), how, false);
+            Assert.That(sheet.Find(StageScoring.ItemHeedWarning).Result, Is.EqualTo(warning));
+            Assert.That(sheet.Find(StageScoring.ItemSafeDecision).Result, Is.EqualTo(decision));
+            Assert.That(end.GoalsMet, Is.EqualTo(how != FireStageEnd.ContinuedAfterWarning));
+        }
+
+        [TestCase(TestName = "IT-03-13 (FR-04.10) stopped in front of the fire")]
+        public void StayingInTheWarningZoneUntilTheCap_IsNotFollowingTheWarning()
+        {
+            var t = Tracker("E1");
+            t.Tick(1, ReplayTests.At("corridor"));
+            t.Tick(300, ReplayTests.At("warning"));
+            Assert.That(t.End, Is.EqualTo(EvacuationEnd.TimeCap));
+            Assert.That(t.Sheet.Find(StageScoring.ItemEvacHeedWarning).Result, Is.EqualTo(ItemResult.Failed));
         }
 
         [TestCase(TestName = "IT-03-09 (TC-06-03, FR-01.05)")]

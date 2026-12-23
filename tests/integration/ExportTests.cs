@@ -28,9 +28,8 @@ namespace VRFireSafety.Integration
                     session_id = id, training_run_id = (string)s["training_run_id"], participant_id = (string)s["participant_id"],
                     scenario_id = (string)s["scenario_id"], mode = (string)s["mode"], start_time = (string)s["start_time"], end_time = (string)s["end_time"],
                     paused_duration = s["paused_duration"].GetValue<double>(), status = (string)s["status"], stop_reason = (string)s["stop_reason"],
-                    comfort_settings = s["comfort_settings"].ToJsonString(), component_scores = score == null ? null : score["component_scores"].ToJsonString(),
-                    total_score = score == null ? "" : score["total_score"].GetValue<double>().ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),
-                    critical_error = score != null && (bool)score["critical_error"], feedback = score == null ? "" : string.Join(" | ", score["feedback"].AsArray().Select(f => (string)f)),
+                    has_score = score != null, total_score = score == null ? 0 : score["total_score"].GetValue<double>(),
+                    critical_error = score != null && (bool)score["critical_error"], feedback = score == null ? new List<string>() : score["feedback"].AsArray().Select(f => (string)f).ToList(),
                     rule_version = (string)s["rule_version"],
                     events = TestData.Events(id).Select(e => new BehaviorEvent
                     {
@@ -91,8 +90,8 @@ namespace VRFireSafety.Integration
         [TestCase(TestName = "IT-04-02 (TC-17) text with commas, quotes and Thai survives")]
         public void TextSurvives()
         {
-            Assert.That(records.Any(r => r.feedback.Contains(",") && r.feedback.Contains("\"")), Is.True, "the test data has such text");
-            Assert.That(Sessions.Select(s => s["feedback"]), Is.EqualTo(records.Select(r => r.feedback)));
+            Assert.That(records.Any(r => r.feedback.Any(f => f.Contains(",")) && r.feedback.Any(f => f.Contains("\""))), Is.True, "the test data has such text");
+            Assert.That(Sessions.Select(s => s["feedback"]), Is.EqualTo(records.Select(r => string.Join(" | ", r.feedback))));
         }
 
         [TestCase(TestName = "IT-04-03 (TC-17) only sessions without a score have an empty score")]
@@ -146,7 +145,8 @@ namespace VRFireSafety.Integration
         public void EventRowsAreComplete()
         {
             List<Dictionary<string, string>> rows = Events;
-            var differences = SddColumns.Where(c => !rows[0].ContainsKey(c)).Select(c => "events.csv has no " + c).ToList();
+            var differences = new List<string>();
+            if (!rows[0].Keys.SequenceEqual(SddColumns)) differences.Add("events.csv has the columns " + string.Join(",", rows[0].Keys));
             var source = records.SelectMany(r => r.events.Select(e => new { r, e })).ToList();
             foreach (string column in SddColumns.Where(rows[0].ContainsKey))
             {
@@ -154,15 +154,14 @@ namespace VRFireSafety.Integration
                 for (int i = 0; i < source.Count; i++)
                 {
                     object value = field != null ? field.GetValue(source[i].e) : typeof(SessionRecord).GetField(column).GetValue(source[i].r);
+                    if (column == "total_score" && !source[i].r.has_score) value = "";
                     string expected = Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture), actual = rows[i][column];
                     if (expected == actual || (value is double d && double.Parse(actual, System.Globalization.CultureInfo.InvariantCulture) == d)) continue;
-                    // DEF-12 exactly: a position with a negative x gets an apostrophe in front and nothing else changes.
-                    bool position = column == "result" && System.Text.RegularExpressions.Regex.IsMatch(expected, "^-[0-9.]+;-?[0-9.]+;-?[0-9.]+$") && actual == "'" + expected;
-                    differences.Add(position ? "apostrophe before a negative x" : "wrong " + column + " in " + source[i].e.event_id + ": " + actual);
+                    differences.Add("wrong " + column + " in " + source[i].e.event_id + ": " + actual);
                 }
             }
-            TestData.Report(differences.Distinct().ToList(), "DEF-08, DEF-12", "events.csv has no scenario_id", "events.csv has no mode", "events.csv has no stop_reason",
-                "apostrophe before a negative x");
+            Assert.That(source.Any(x => x.e.event_type == "path_point" && x.e.result.StartsWith("-")), Is.True, "the test data has a negative x (DEF-12)");
+            TestData.Report(differences.Distinct().ToList());
         }
     }
 }

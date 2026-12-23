@@ -151,7 +151,7 @@ namespace VRFireSafety.Tests
             var s = Sheet("20:P 80:.");
             s.MarkPendingNotApplicable("c1");
             s.MarkPendingNotApplicable("missing");
-            Assert.That(s.ComponentSummary(), Is.EqualTo("c0=20/20;c1=N/A"));
+            Assert.That(CsvExport.Components(s.ToRecord()), Is.EqualTo("c0=20/20;c1=N/A"));
             Assert.That(s.FindComponent("c1").Earned, Is.EqualTo(0));
             Assert.That(() => s.SetOnce("missing", P), Throws.ArgumentException);
             Assert.That(s.IsPending("missing"), Is.False);

@@ -113,8 +113,28 @@ namespace VRFireSafety.Integration
                     var types = Types(property.Value).Where(x => x != "null").Distinct().ToList();
                     if (!types.Contains(JsonType(field.FieldType))) differences.Add(property.Key + " is " + JsonType(field.FieldType) + ", expected " + string.Join(" or ", types));
                 }
-            TestData.Report(differences.Distinct().ToList(), "DEF-09", "comfort_settings is string, expected object", "component_scores is string, expected array",
-                "applicable_weight is string, expected number", "total_score is string, expected number", "feedback is string, expected array");
+            TestData.Report(differences.Distinct().ToList());
+        }
+
+        [TestCase(TestName = "IT-05-07 the score and comfort settings saved by the prototype follow the contract")]
+        public void PrototypeScoreFollowsTheContract()
+        {
+            var options = new JsonSerializerOptions { IncludeFields = true };
+            var comfort = new ComfortSettings { move_speed = 1.5, snap_turn = 30, vignette = true, volume = 80 };
+            Assert.That(Errors(Schema("ComfortSettings"), JsonSerializer.SerializeToNode(comfort, options)), Is.Empty);
+            foreach (ComponentScore c in StageScoring.CreateFireSheet().ToRecord())
+                Assert.That(Errors(Schema("ComponentScore"), JsonSerializer.SerializeToNode(c, options)), Is.Empty);
+        }
+
+        [TestCase(TestName = "IT-05-08 status, outcome and warning codes of the prototype are in the contract")]
+        public void PrototypeCodesAreInTheContract()
+        {
+            Func<JsonNode, List<string>> codes = n => n["enum"].AsArray().Select(x => (string)x).ToList();
+            JsonNode schemas = api["components"]["schemas"];
+            foreach (SessionOutcome o in Enum.GetValues(typeof(SessionOutcome)))
+                Assert.That(codes(schemas["SessionStatus"]), Does.Contain(ScoreCalculator.StatusCode(o)));
+            foreach (EvacuationReason r in Enum.GetValues(typeof(EvacuationReason)))
+                if (r != EvacuationReason.None) Assert.That(codes(schemas["FireState"]["properties"]["warning"]), Does.Contain(FireModel.ReasonCode(r)));
         }
 
         private IEnumerable<string> Types(JsonNode schema)

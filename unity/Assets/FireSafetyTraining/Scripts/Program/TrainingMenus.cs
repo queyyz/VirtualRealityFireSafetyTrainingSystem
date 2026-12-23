@@ -162,10 +162,15 @@ namespace FireSafetyTraining
         private static void StopReason(RuleCore.SessionRecord record)
         {
             var items = new List<MenuEntry>();
-            foreach (string r in new[] { "อาการไม่สบาย", "ไม่ต้องการฝึกต่อ", "ปัญหาอุปกรณ์", "ไม่ระบุ" })
+            // Shown text and the value that is saved (SDD table 5).
+            foreach (string[] r in new[]
             {
-                string reason = r;
-                items.Add(new MenuEntry(reason, () =>
+                new[] { "อาการไม่สบาย", "discomfort" }, new[] { "ไม่ต้องการฝึกต่อ", "not_willing" },
+                new[] { "ปัญหาอุปกรณ์", "device_problem" }, new[] { "ไม่ระบุ", "unspecified" }
+            })
+            {
+                string reason = r[1];
+                items.Add(new MenuEntry(r[0], () =>
                 {
                     record.stop_reason = reason;
                     if (ProposalDataStore.TrySaveAndExport(record, out string error)) TrainingProgram.GoToMenu();

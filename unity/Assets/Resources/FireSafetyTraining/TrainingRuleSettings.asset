@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a59469893a124e47a1ac04fefe0aead0, type: 3}
   m_Name: TrainingRuleSettings
   m_EditorClassIdentifier: Assembly-CSharp::FireSafetyTraining.TrainingRuleSettings
-  ruleVersion: 0.3-draft
+  ruleVersion: 0.4-draft
   startLevel: 20
   growthPerSecond: 1
   suppressionPerSecond: 8
