@@ -259,8 +259,8 @@ namespace FireSafetyTraining
             RectTransform vr = TrainingUiKit.Box(b, "VrCard", 800, 836, 740, 140, TrainingUiKit.CardColor);
             TrainingUiKit.Label(vr,
                 "แว่น VR (Quest)\n" +
-                "จอยซ้าย เดิน · A / B (ขวา) เปลี่ยนถัง · Trigger ขวา ฉีด\n" +
-                (proposal ? (program ? "Trigger ซ้าย ใช้/ยืนยันถัง · Grip ซ้าย สลัก · Y อพยพ · กดจอยขวา ก้ม · เมนู พัก" : "Grip ซ้าย ดึงสลัก · Y ซ้าย อพยพ · A/B ตอบ · ปุ่มเมนูซ้าย เมนู") : "Grip เติมสาร · กดจอยขวา กระโดด"),
+                "จอยซ้าย เดิน · A / B (ขวา) เปลี่ยนถัง · Trigger ขวา ฉีด" + (program ? " · เมนู พัก" : "") + "\n" +
+                (proposal ? (program ? "Trigger ซ้าย ใช้/ยืนยันถัง · Grip ซ้าย สลัก · Y อพยพ · กดจอยขวา ก้ม" : "Grip ซ้าย ดึงสลัก · Y ซ้าย อพยพ · A/B ตอบ · ปุ่มเมนูซ้าย เมนู") : "Grip เติมสาร · กดจอยขวา กระโดด"),
                 26, 8, 700, 124, 25, TrainingUiKit.TextMain, TextAnchor.UpperLeft);
 
             if (proposal)
