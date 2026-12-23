@@ -57,6 +57,7 @@ namespace VRFireSafety.Tests
             Assert.That(lines, Has.Length.EqualTo(3));
             Assert.That(lines[1], Does.Contain("\"ไฟ, ควัน\""));
             Assert.That(lines[2].Split(','), Has.Length.EqualTo(CsvExport.SessionColumns.Length));
+            Assert.That(lines[2].Split(',')[Array.IndexOf(CsvExport.SessionColumns, "total_score")], Is.Empty);
             Assert.That(CsvExport.BuildEventsCsv(new[] { a, b }).Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries), Has.Length.EqualTo(3));
         }
 
@@ -68,6 +69,7 @@ namespace VRFireSafety.Tests
             {
                 Assert.That(required.Except(CsvExport.SessionColumns), Is.Empty, "missing in sessions.csv");
                 Assert.That(required.Except(CsvExport.EventColumns), Is.Empty, "missing in events.csv");
+                Assert.That(CsvExport.EventColumns, Does.Contain("event_type"));
             });
         }
 

@@ -157,7 +157,7 @@
 
 ### 3.3 เปิดโปรเจกต์และ build ลงอุปกรณ์
 
-> repository นี้มีเฉพาะ README และเอกสารใน `docs/` โปรเจกต์ Unity อยู่ในคลังซอร์สโค้ดส่วนตัวตามแบบเสนอโครงงานข้อ 5.3 ขั้นตอนข้อ 1–6 ใช้กับโปรเจกต์นั้น ผู้ตรวจที่ต้องการเปิดโปรเจกต์ให้ขอสิทธิ์จากผู้จัดทำ
+> repository นี้มี README เอกสารใน `docs/` และ unit test ของกฎใน `tests/` โปรเจกต์ Unity อยู่ในคลังซอร์สโค้ดส่วนตัวตามแบบเสนอโครงงานข้อ 5.3 ขั้นตอนข้อ 1–6 ใช้กับโปรเจกต์นั้น ผู้ตรวจที่ต้องการเปิดโปรเจกต์ให้ขอสิทธิ์จากผู้จัดทำ
 
 ดาวน์โหลดเอกสารของโครงงาน:
 
@@ -216,10 +216,10 @@ adb install -r .\<ไฟล์>.apk
 | เอกสาร | ไฟล์/ตำแหน่ง | ฉบับหรือสถานะ |
 | --- | --- | --- |
 | แบบเสนอโครงงาน ฉบับปรับปรุง | [`docs/srs/proposal.pdf`](docs/srs/proposal.pdf) | ฉบับล่าสุด (Meta Quest 2, แผน 16 สัปดาห์, TC-01–26) · ฉบับเผยแพร่ ตัดรหัสนักศึกษา ชื่อผู้เชี่ยวชาญ และสำเนาหน้าลงนามออก เนื้อหาอื่นคงเดิม |
-| SRS | [`docs/srs/SRS-T19.docx`](docs/srs/SRS-T19.docx) · [`docs/srs/SRS-T19.pdf`](docs/srs/SRS-T19.pdf) | ฉบับ 1.3 · 23 ธ.ค. 2569 (จะติด tag `srs-v1.3` หลังรีวิว) เป็น baseline · RTM อยู่ในบทที่ 7 |
+| SRS | [`docs/srs/SRS-T19.docx`](docs/srs/SRS-T19.docx) · [`docs/srs/SRS-T19.pdf`](docs/srs/SRS-T19.pdf) | ฉบับ 1.3 · 23 ธ.ค. 2569 (tag `srs-v1.3`) เป็น baseline · RTM อยู่ในบทที่ 7 |
 | ข้อกำหนดต้นทาง (BR/RULE/FR/NFR) และ RTM | แบบเสนอโครงงานส่วนที่ 3 | BR-01–07, RULE-01–13, FR-01–16, NFR-01–09, UC-01–08 · ทุกแถวใน RTM ยังรอหลักฐานผลจริง |
 | บทเรียน ด่าน และการคิดคะแนน | แบบเสนอโครงงานส่วนที่ 3.6–3.7 | ตารางจับคู่ถัง ชุดถัง ค่าไฟลาม และน้ำหนักคะแนนรอผู้เชี่ยวชาญตรวจ |
-| เอกสารออกแบบ (SDD) | [`docs/design/SDD-T19.docx`](docs/design/SDD-T19.docx) · [`docs/design/SDD-T19.pdf`](docs/design/SDD-T19.pdf) · [openapi.yaml](docs/design/openapi.yaml) · [แผนภาพ](docs/design/diagrams/) | ฉบับ 1.0 · 23 ธ.ค. 2569 (จะติด tag `sdd-v1.0` หลังรีวิว) · บท 7 และหัวข้อ 5.3 อยู่ในฉบับ 1.1 |
+| เอกสารออกแบบ (SDD) | [`docs/design/SDD-T19.docx`](docs/design/SDD-T19.docx) · [`docs/design/SDD-T19.pdf`](docs/design/SDD-T19.pdf) · [openapi.yaml](docs/design/openapi.yaml) · [แผนภาพ](docs/design/diagrams/) | ฉบับ 1.0 · 23 ธ.ค. 2569 (tag `sdd-v1.0`) · บท 7 และหัวข้อ 5.3 อยู่ในฉบับ 1.1 |
 | แบบเบื้องต้น (C1/C2, Data Model, Use Case) | แบบเสนอโครงงานส่วนที่ 3.4 และ 5 | ใช้เป็นต้นทางของ SDD |
 | แผนทดสอบ | แบบเสนอโครงงานส่วนที่ 7 | TC-01 ถึง TC-26, AC1–AC6 |
 | เครื่องมือประเมินผล | แบบเสนอโครงงานภาคผนวก ก | ข้อสอบความรู้ 20 ข้อ (ร่าง รอผู้เชี่ยวชาญตรวจ), ความเชื่อมั่นในความสามารถของตนเอง 6 ข้อ, SUS, SSQ, แบบตรวจเนื้อหาโดยผู้เชี่ยวชาญ, แบบสังเกตผู้ใช้งานครั้งแรก |
@@ -228,7 +228,7 @@ adb install -r .\<ไฟล์>.apk
 | V&V Strategy | [`docs/vv/02-vv-strategy.md`](docs/vv/02-vv-strategy.md) | ฉบับ 1.3 · 23 ธ.ค. 2569 |
 | CP1 ผลการทบทวน SRS | [`docs/vv/cp1/`](docs/vv/cp1/README.md) | ส่งแล้ว 13 ธ.ค. 2569 |
 | CP2 แผนการทดสอบหลัก | [`docs/vv/cp2/`](docs/vv/cp2/README.md) | Master Test Plan ฉบับ 1.0 ทะเบียนความเสี่ยง และการประมาณการ (23 ธ.ค. 2569) |
-| กรณีทดสอบ | [`docs/vv/test-cases/`](docs/vv/test-cases/README.md) | 145 กรณี พร้อมเกณฑ์ยอมรับและแผนภาพสถานะ (23 ธ.ค. 2569) |
+| กรณีทดสอบ | [`docs/vv/test-cases/`](docs/vv/test-cases/README.md) | 149 กรณี พร้อมเกณฑ์ยอมรับและแผนภาพสถานะ (23 ธ.ค. 2569) |
 | CP3 Test Design | [`docs/vv/cp3/`](docs/vv/cp3/README.md) | เทคนิคต่อความต้องการ ผล unit test, coverage และ RTM ฉบับขยาย (23 ธ.ค. 2569) |
 
 ### 4.1 เอกสารอ้างอิงหลัก
@@ -248,14 +248,14 @@ adb install -r .\<ไฟล์>.apk
 - **branch หลัก:** `main`
 - **CI ที่รันทุก pull request:** ยังไม่มี
 - **เปลี่ยน SRS:** SRS ฉบับ 1.3 เป็น baseline ให้เปิด issue ติดป้าย `type:change` ก่อน ไม่แก้ SRS ตรง
-- **รุ่นของเอกสาร:** ใช้ git tag เช่น `srs-v1.0`, `srs-v1.1`, `srs-v1.2`
+- **รุ่นของเอกสาร:** ใช้ git tag เช่น `srs-v1.0`, `srs-v1.3`, `sdd-v1.0`
 - **รุ่นที่ใช้ประเมิน:** บันทึก Git Tag รุ่นแอป รุ่นกฎ และแบบประเมินเมื่อผ่านเกณฑ์ตรึงรุ่น และไม่รวมข้อมูลต่างรุ่นโดยไม่มีเหตุผลรองรับ
 - **แจ้งข้อบกพร่อง:** เปิด [GitHub Issues](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues) ระบุด่าน/ฉาก รุ่น build รุ่นแว่น ขั้นตอน ผลคาดหวัง ผลจริง และภาพหรือคลิปประกอบ จัดลำดับการแก้ไขตามความเสี่ยง ปัญหาที่อาจกระทบความปลอดภัยต้องทบทวนทันที ติดป้าย `type:defect` กับป้ายความรุนแรงหนึ่งป้าย `severity:critical`, `severity:major` หรือ `severity:minor`
 - **เมื่อเปลี่ยนกฎ:** ตรวจผลต่อด่าน ข้อมูล คะแนน คำแนะนำ และกรณีทดสอบที่เชื่อมโยงใน RTM ก่อนออกเวอร์ชันใหม่
 
 ### 5.1 ข้อมูลและไฟล์ที่เก็บใน Git
 
-repository นี้เก็บ README และเอกสารใน `docs/` ส่วนคลังซอร์สโค้ดส่วนตัวเก็บ `Assets/`, `Packages/`, `ProjectSettings/` และไฟล์ `.meta` ทุกไฟล์
+repository นี้เก็บ README เอกสารใน `docs/` และ unit test ใน `tests/` ส่วนคลังซอร์สโค้ดส่วนตัวเก็บ `Assets/`, `Packages/`, `ProjectSettings/` และไฟล์ `.meta` ทุกไฟล์
 
 ทั้งสองคลังไม่เก็บ `Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, `Builds/` และไฟล์ APK ใช้ `.gitignore` แบบ Unity
 

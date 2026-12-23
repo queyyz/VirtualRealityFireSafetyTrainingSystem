@@ -5,7 +5,7 @@
 | เอกสาร | เนื้อหา | ผู้รับผิดชอบ |
 | --- | --- | --- |
 | [01-test-design-specification.md](01-test-design-specification.md) | เทคนิคของแต่ละความต้องการและเหตุผล | ธนพล |
-| [test-cases/](../test-cases/README.md) | กรณีทดสอบ 145 กรณี (D10 และ D11) | ธนพล |
+| [test-cases/](../test-cases/README.md) | กรณีทดสอบ 149 กรณี (D10 และ D11) | ธนพล |
 | [tests/](../../../tests/README.md) | unit test 100 กรณี | ธนพล |
 | [02-unit-test-and-coverage.md](02-unit-test-and-coverage.md) | ผลรัน ข้อบกพร่อง และ coverage | ธนพล |
 | [03-rtm.md](03-rtm.md) | ความต้องการ ↔ การออกแบบ ↔ กรณี ↔ ผล | ธนพล |

@@ -429,13 +429,6 @@ paths:
             "application/json":
               schema:
                 $ref: "#/components/schemas/Error"
-        "500":
-          description: STORAGE_WRITE_FAILED
-          x-error-codes: ["STORAGE_WRITE_FAILED"]
-          content:
-            "application/json":
-              schema:
-                $ref: "#/components/schemas/Error"
   /firesim/chooseContinue:
     post:
       operationId: chooseContinue
@@ -465,13 +458,6 @@ paths:
         "409":
           description: SESSION_NOT_ACTIVE หรือ INVALID_TRANSITION
           x-error-codes: ["SESSION_NOT_ACTIVE", "INVALID_TRANSITION"]
-          content:
-            "application/json":
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: STORAGE_WRITE_FAILED
-          x-error-codes: ["STORAGE_WRITE_FAILED"]
           content:
             "application/json":
               schema:
@@ -764,7 +750,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/Session"
+                $ref: "#/components/schemas/SessionRecord"
         "409":
           description: INVALID_TRANSITION
           x-error-codes: ["INVALID_TRANSITION"]
@@ -909,7 +895,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/Session"
+                $ref: "#/components/schemas/SessionRecord"
         "500":
           description: STORAGE_WRITE_FAILED
           x-error-codes: ["STORAGE_WRITE_FAILED"]
@@ -987,8 +973,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         "500":
-          description: DATA_CORRUPT หรือ STORAGE_WRITE_FAILED
-          x-error-codes: ["DATA_CORRUPT", "STORAGE_WRITE_FAILED"]
+          description: DATA_CORRUPT
+          x-error-codes: ["DATA_CORRUPT"]
           content:
             "application/json":
               schema:
@@ -1129,7 +1115,7 @@ paths:
                   sessions:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Session"
+                      $ref: "#/components/schemas/SessionRecord"
                   events:
                     type: array
                     items:
@@ -1468,6 +1454,36 @@ components:
     Session:
       type: object
       additionalProperties: false
+      required: ["session_id", "training_run_id", "participant_id", "scenario_id", "mode", "start_time", "end_time", "paused_duration", "status", "comfort_settings", "rule_version"]
+      properties:
+        session_id:
+          type: string
+        training_run_id:
+          type: string
+        participant_id:
+          type: ["string", "null"]
+        scenario_id:
+          $ref: "#/components/schemas/ScenarioId"
+        mode:
+          $ref: "#/components/schemas/Mode"
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: ["string", "null"]
+          format: date-time
+        paused_duration:
+          type: number
+          minimum: 0
+        status:
+          $ref: "#/components/schemas/SessionStatus"
+        comfort_settings:
+          $ref: "#/components/schemas/ComfortSettings"
+        rule_version:
+          type: string
+    SessionRecord:
+      type: object
+      additionalProperties: false
       required: ["session_id", "training_run_id", "participant_id", "scenario_id", "mode", "start_time", "end_time", "paused_duration", "status", "stop_reason", "comfort_settings", "rule_version"]
       properties:
         session_id:
@@ -1628,10 +1644,13 @@ components:
     StageEnd:
       type: object
       additionalProperties: false
-      required: ["session", "next_session_id"]
+      required: ["session", "saved", "next_session_id"]
       properties:
         session:
           $ref: "#/components/schemas/Session"
+        saved:
+          type: boolean
+          description: เท็จเมื่อเขียนผลด่านลงไฟล์ไม่สำเร็จ แอปต้องแจ้งผู้ฝึก แต่ด่าน E ยังเริ่มทันทีตาม FR-02.07 และ FR-02.08
         next_session_id:
           type: ["string", "null"]
           description: รอบของด่าน E ปลายทางเมื่อจบด่าน F ด้วยการอพยพหรือดับไฟต่อหลังถูกเตือน
