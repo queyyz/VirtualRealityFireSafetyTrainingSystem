@@ -133,7 +133,7 @@ namespace FireSafetyTraining
         private void ShowClass(RuleCore.FireClass fire)
         {
             bool first = viewed.Add(fire);
-            Log("topic_viewed", "class_" + fire, first ? "first_view" : "repeat_view");
+            Log("topic_viewed", "fire_" + fire, first ? "first_view" : "repeat_view");
             Show(RuleCore.ExtinguisherRules.ThaiName(fire),
                 "ตัวอย่าง: " + RuleCore.ExtinguisherRules.Examples(fire) +
                 "\n\n<color=#7CE38B>ใช้ได้: " + RuleCore.ExtinguisherRules.SuitableText(fire) + "</color>" +
@@ -143,7 +143,7 @@ namespace FireSafetyTraining
 
         private void ShowExtinguisher(RuleCore.ExtinguisherType type)
         {
-            Log("topic_viewed", "extinguisher_" + type, null);
+            Log("topic_viewed", "ext_" + RuleCore.ExtinguisherRules.Code(type), null);
             Show(RuleCore.ExtinguisherRules.ThaiName(type),
                 "ใช้กับไฟประเภท: " + RuleCore.ExtinguisherRules.SuitsClassesText(type) +
                 "\n\nวิธีใช้ PASS: ดึงสลัก → เล็งหัวฉีดที่ฐานไฟ → บีบคันบังคับ → ส่ายหัวฉีดซ้าย-ขวา" +
@@ -175,11 +175,9 @@ namespace FireSafetyTraining
             if (TrainingInput.UsePressed && player.Target != null) player.Target.Used?.Invoke();
         }
 
-        /// <summary>Leaving before all four were seen is allowed; the record says how many were (FR-01.02).</summary>
+        /// <summary>Leaving before all four were seen is allowed; the topic_viewed events say how many were (FR-01.02).</summary>
         private void Complete()
         {
-            string seen = "viewed_" + viewed.Count + "_of_4";
-            Log("lesson_complete", null, seen);
             running = false;
             string note = viewed.Count == 4 ? "ดูครบ 4 ประเภท" : "ดูไม่ครบ: " + viewed.Count + "/4 ประเภท";
             book.Finish(time, null, new RuleCore.StageEndState(), "lesson_done", pausedSeconds,

@@ -23,6 +23,8 @@ namespace FireSafetyTraining
         /// <summary>Text of the choice after the result, and what it does.</summary>
         public System.Func<string> ContinueLabel;
         public System.Action Continue;
+        /// <summary>Starts the evacuation stage at once; receives the result text to show after it (FR-02.07, FR-02.08, FR-04.05).</summary>
+        public System.Action<string> Evacuate;
         public System.Action Leave;
     }
 
@@ -92,7 +94,7 @@ namespace FireSafetyTraining
         private SessionJournal journal;
         private bool alarmRaised;
         private bool sprayedOnce;
-        private bool wasSpraying;
+        private SprayController sprayer; // the one spraying now, or null
         private float lookTime;
         private double lastProgress;
         private string lastZone;
@@ -244,7 +246,6 @@ namespace FireSafetyTraining
 
             driver.Apply(model.Level, false);
             FireExtinguisherInventory.InputLocked = true;
-            Event("session_started", SessionBook.Display, null, fireClass.ToString());
             ShowPanel(
                 (config != null ? config.Title + "\n\n" + config.Mission + "\n\n" : "ภารกิจฝึกดับเพลิง\n\n") +
                 "ดูว่าไฟไหม้อะไร แล้วตัดสินใจ: จะดับเอง หรือจะอพยพ\n\n" +
@@ -369,7 +370,7 @@ namespace FireSafetyTraining
                     }
                     else if (Pressed(noAction))
                     {
-                        Event("warning_response", null, null, "continue_firefighting");
+                        Event("warning_response", null, null, "continue");
                         FinishSafetyTermination();
                     }
                     break;
@@ -400,9 +401,9 @@ namespace FireSafetyTraining
             record.start_time = RuleCore.Ids.Now();
             record.comfort_settings = TrainingComfort.ToRecord();
             journal = SessionJournal.Start(record, log);
+            Event("session_started", SessionBook.Display, null, fireClass.ToString());
             FireExtinguisherInventory.InputLocked = false;
             // Every extinguisher stays locked; TickActive releases only the one the trainee holds.
-            Event("stage_begin", null, null, null);
             TrainingScoreboard.SetStatus("เริ่มฝึกแล้ว: ประเมินไฟ แล้วดับไฟหรืออพยพ");
         }
 
@@ -444,9 +445,9 @@ namespace FireSafetyTraining
         }
 
         /// <summary>Logs the use of an object that has no effect on the score (door, breaker).</summary>
-        public void LogUse(string type, string objectId, string result)
+        public void LogUse(string objectId, string result)
         {
-            if (phase == Phase.Active) Event(type, objectId, null, result);
+            if (phase == Phase.Active) Event("object_used", objectId, null, result);
         }
 
         /// <summary>Stops without a score (FR-05.02). The reason can be filled in later by the evaluator.</summary>
@@ -485,11 +486,14 @@ namespace FireSafetyTraining
             bool onFire = spraying && driver.WasHitThisFrameBy(actor);
             bool onBase = onFire && driver.IsOnBase(driver.LastHit, actor.SprayDirection);
 
-            if (spraying != wasSpraying)
+            if (!spraying || actor != sprayer) StopSpray();
+            if (spraying && sprayer == null)
             {
-                wasSpraying = spraying;
-                Event(spraying ? "spray_started" : "spray_stopped", ObjectId(actor), null, null);
+                sprayer = actor;
+                Event("spray_started", ObjectId(actor), null, null);
             }
+            // Something came out, so the lever was squeezed. Judge it before this spray can end the stage.
+            if (spraying) RecordPass(RuleCore.PassStep.Squeeze, ObjectId(actor));
             if (onFire) Progress();
             if (spraying && !sprayedOnce)
             {
@@ -512,14 +516,13 @@ namespace FireSafetyTraining
 
             RuleCore.FireTickResult tick = model.Tick(dt, spraying, onFire, onBase);
             if (tick.SpreadApplied)
-                Event("fire_spread", ObjectId(actor), null, "+" + model.Settings.SpreadJump.ToString(CultureInfo.InvariantCulture));
+                Event("fire_spread", ObjectId(actor), null, model.Settings.SpreadJump.ToString(CultureInfo.InvariantCulture));
             if (tick.Reignited)
                 Event("fire_reignited", ObjectId(actor), null, "half_effect_extinguisher");
             if (tick.CriticalApplied)
             {
                 LockAll();
-                Event("critical_error", ObjectId(actor), null,
-                    RuleCore.ExtinguisherRules.WrongChoiceExplanation(fireClass, ProposalRules.ToCore(TypeOf(actor))));
+                Event("critical_error", ObjectId(actor), null, "dangerous_extinguisher");
             }
 
             driver.Apply(model.Level, model.Extinguished);
@@ -615,7 +618,7 @@ namespace FireSafetyTraining
             {
                 Progress();
                 string hint = NextHint(held);
-                Event("hint", null, null, hint);
+                Event("hint", null, null, null);
                 TrainingScoreboard.SetStatus("คำแนะนำ: " + hint);
                 nextStatusTime = Time.unscaledTime + 4f;
             }
@@ -776,14 +779,9 @@ namespace FireSafetyTraining
             Progress();
             string id = RuleCore.PassSequence.ItemId(step);
             sheet.SetOnce(id, result);
-            string detail = result.ToString();
-            if (skipped.Count > 0)
-            {
-                var names = new List<string>();
-                foreach (RuleCore.PassStep s in skipped) names.Add(RuleCore.PassSequence.ItemId(s));
-                detail += " skipped=" + string.Join("+", names.ToArray());
-            }
-            Event("pass_step", objectId, id, detail);
+            string detail = skipped.Count == 0 ? "in_order" : "skipped";
+            foreach (RuleCore.PassStep s in skipped) detail += ";" + RuleCore.PassSequence.Code(s);
+            Event("pass_step", objectId, RuleCore.PassSequence.Code(step), detail);
             TrainingScoreboard.SetStatus(result == RuleCore.ItemResult.Passed
                 ? "PASS: " + RuleCore.PassSequence.ThaiName(step) + " ถูกต้อง"
                 : "PASS: " + RuleCore.PassSequence.ThaiName(step) + " ผิดลำดับ  ข้าม: " +
@@ -825,6 +823,7 @@ namespace FireSafetyTraining
             if (saved)
                 return;
             saved = true;
+            StopSpray();
 
             RuleCore.ScoreResult result = RuleCore.ScoreCalculator.Compute(sheet, end);
             record.end_time = RuleCore.Ids.Now();
@@ -843,7 +842,13 @@ namespace FireSafetyTraining
             LockAll();
             FireExtinguisherInventory.InputLocked = true;
 
-            ShowPanel(SessionBook.ResultText(sheet, result, note, stored, storeMessage) + "\n\n" + (config != null
+            string text = SessionBook.ResultText(sheet, result, note, stored, storeMessage);
+            if (config != null && !FireIsOut)
+            {
+                config.Evacuate(text);
+                return;
+            }
+            ShowPanel(text + "\n\n" + (config != null
                 ? "[Y / ปุ่ม A] " + config.ContinueLabel() + "     [N / ปุ่ม B] กลับเมนู"
                 : "[Y / ปุ่ม A] ฝึกใหม่     Enter / คลิกจอยซ้าย: ไปฉากถัดไป"));
             TrainingScoreboard.SetStatus("จบด่าน: " + RuleCore.ScoreCalculator.ThaiOutcome(result.Outcome));
@@ -880,8 +885,17 @@ namespace FireSafetyTraining
             return null;
         }
 
+        /// <summary>Logs the end of the running spray once, for the extinguisher that was spraying.</summary>
+        private void StopSpray()
+        {
+            if (sprayer == null) return;
+            Event("spray_stopped", ObjectId(sprayer), null, null);
+            sprayer = null;
+        }
+
         private void LockAll()
         {
+            StopSpray();
             ResetContinuousTracking();
             foreach (SprayController c in controllers)
             {
@@ -900,7 +914,7 @@ namespace FireSafetyTraining
 
         private static string ObjectId(SprayController c)
         {
-            return c == null ? "" : ProposalRules.ToCore(TypeOf(c)).ToString();
+            return c == null ? "" : RuleCore.ExtinguisherRules.Code(ProposalRules.ToCore(TypeOf(c)));
         }
 
         private void Event(string type, string objectId, string stepId, string result)

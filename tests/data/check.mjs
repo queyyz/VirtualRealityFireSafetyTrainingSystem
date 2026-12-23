@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const EVENT_TYPES = new Set(['session_started', 'session_paused', 'session_resumed', 'session_aborted', 'session_ended', 'topic_viewed', 'zone_entered', 'zone_exited', 'fire_looked_at', 'alarm_pressed', 'ext_picked', 'ext_confirmed', 'pass_step', 'spray_started', 'spray_stopped', 'fire_reignited', 'fire_out', 'evacuate_chosen', 'critical_error', 'warning', 'warning_response', 'violation', 'path_point', 'assembly_reached']);
+const EVENT_TYPES = new Set(['session_started', 'session_paused', 'session_resumed', 'session_aborted', 'session_ended', 'topic_viewed', 'zone_entered', 'zone_exited', 'fire_looked_at', 'alarm_pressed', 'ext_picked', 'ext_confirmed', 'pass_step', 'spray_started', 'spray_stopped', 'fire_reignited', 'fire_out', 'evacuate_chosen', 'critical_error', 'warning', 'warning_response', 'violation', 'path_point', 'assembly_reached',
+  'turned', 'door_opened', 'door_closed', 'object_used', 'fire_door_after_exit', 'hint', 'ext_corrected', 'fire_spread']); // ชุดเดียวกับ BehaviorLog.EventTypes ในเกม
 const FINAL = ['lesson_completed', 'passed', 'needs_practice', 'safety_terminated', 'aborted', 'incomplete'];
 const SCORED = ['passed', 'needs_practice', 'safety_terminated'];
 const COMPONENTS = { F: ['assess', 'alarm_decision', 'equipment', 'sequence', 'warning'], E: ['assess', 'route', 'safety', 'warning', 'goal'] };

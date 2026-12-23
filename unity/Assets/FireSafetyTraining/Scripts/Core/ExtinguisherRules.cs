@@ -62,6 +62,21 @@ namespace VRFireSafety.Core
 
         public static readonly FireClass[] AllClasses = { FireClass.A, FireClass.B, FireClass.C, FireClass.K };
 
+        /// <summary>The extinguisher as it is logged.</summary>
+        public static string Code(ExtinguisherType type)
+        {
+            switch (type)
+            {
+                case ExtinguisherType.Water: return "water";
+                case ExtinguisherType.Foam: return "foam";
+                case ExtinguisherType.DryChemicalABC: return "abc";
+                case ExtinguisherType.CO2: return "co2";
+                case ExtinguisherType.CleanAgent: return "clean_agent";
+                case ExtinguisherType.WetChemical: return "wet_chemical";
+            }
+            return type.ToString();
+        }
+
         public static string ThaiName(ExtinguisherType type)
         {
             switch (type)

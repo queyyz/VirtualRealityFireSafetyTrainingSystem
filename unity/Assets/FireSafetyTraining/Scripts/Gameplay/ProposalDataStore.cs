@@ -39,7 +39,12 @@ namespace FireSafetyTraining
             try
             {
                 var record = JsonUtility.FromJson<RuleCore.SessionRecord>(File.ReadAllText(file, Encoding.UTF8));
-                return record != null && record.session_id == Path.GetFileNameWithoutExtension(file) ? record : null;
+                if (record == null || record.session_id != Path.GetFileNameWithoutExtension(file)) return null;
+                // Files of rule version 0.3 and older kept these as text: such a session is exported without its score.
+                if (record.events == null) record.events = new List<RuleCore.BehaviorEvent>();
+                if (record.component_scores == null) record.component_scores = new List<RuleCore.ComponentScore>();
+                if (record.feedback == null) record.feedback = new List<string>();
+                return record;
             }
             catch (Exception e)
             {

@@ -122,6 +122,11 @@ namespace VRFireSafety.Integration
             }
             var times = log.Events.Select(e => e.timestamp).ToList();
             if (!times.SequenceEqual(times.OrderBy(x => x))) differences.Add("event times go back");
+            foreach (BehaviorEvent e in log.Events)
+            {
+                if (!BehaviorLog.EventTypes.Contains(e.event_type)) differences.Add("unknown event type " + e.event_type);
+                if (e.result != null && !System.Text.RegularExpressions.Regex.IsMatch(e.result, "^[A-Za-z0-9_.;-]*$")) differences.Add("free text in " + e.event_type + ": " + e.result);
+            }
             int points = log.Events.Count(e => e.event_type == "path_point");
             if (Math.Abs(points - tracker.Elapsed) > 1.5) differences.Add(points + " path points in " + F(tracker.Elapsed) + " s");
             TestData.Report(differences);

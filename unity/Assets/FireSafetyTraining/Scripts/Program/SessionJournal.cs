@@ -127,6 +127,8 @@ namespace FireSafetyTraining
                     RuleCore.BehaviorEvent last = record.events.Count > 0 ? record.events[record.events.Count - 1] : null;
                     record.end_time = last != null ? last.wall_time : record.start_time;
                     record.status = "incomplete";
+                    // The end was logged but the result never reached its file: the score is lost, so this session did not end.
+                    if (last != null && last.event_type == "session_ended") record.events.Remove(last);
                     foreach (RuleCore.BehaviorEvent e in record.events)
                         if (e.event_type == "critical_error") record.critical_error = true;
                     ProposalDataStore.TrySaveAndExport(record, out _);

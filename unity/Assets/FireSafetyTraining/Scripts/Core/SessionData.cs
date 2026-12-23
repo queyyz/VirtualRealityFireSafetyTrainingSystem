@@ -79,6 +79,17 @@ namespace VRFireSafety.Core
     /// <summary>Records the key events of one session (RULE-06, FR-08).</summary>
     public sealed class BehaviorLog
     {
+        /// <summary>Every event type the game may log (FR-04.01). A reader treats any other type as a damaged file (SDD table 5).</summary>
+        public static readonly string[] EventTypes =
+        {
+            "session_started", "session_paused", "session_resumed", "session_aborted", "session_ended",
+            "topic_viewed", "zone_entered", "zone_exited", "path_point", "turned", "door_opened", "door_closed",
+            "alarm_pressed", "object_used", "fire_door_after_exit", "hint",
+            "fire_looked_at", "ext_picked", "ext_confirmed", "ext_corrected", "pass_step", "spray_started", "spray_stopped",
+            "fire_spread", "fire_reignited", "fire_out", "evacuate_chosen", "assembly_reached",
+            "warning", "warning_response", "violation", "critical_error"
+        };
+
         private readonly string sessionId;
         private readonly List<BehaviorEvent> events;
         private int counter;

@@ -124,6 +124,21 @@ namespace VRFireSafety.Integration
             Assert.That(t.Sheet.Find(StageScoring.ItemEvacHeedWarning).Result, Is.EqualTo(ItemResult.Failed));
         }
 
+        [TestCase(true, ItemResult.Failed, TestName = "IT-03-14 (FR-04.10) walked into the fire after the warning")]
+        [TestCase(false, ItemResult.NotApplicable, TestName = "IT-03-14 (FR-03.07) no safe exit left while warned")]
+        public void SafetyStopInFrontOfTheFire_WarningWasNotFollowed(bool intoFire, ItemResult goal)
+        {
+            var t = Tracker("E1");
+            t.Tick(1, ReplayTests.At("corridor"));
+            t.Tick(1, ReplayTests.At("warning"));
+            var p = ReplayTests.At("warning");
+            if (intoFire) p.InHazard = true; else p.SafeExitExists = false;
+            t.Tick(1, p);
+            Assert.That(t.Sheet.Find(StageScoring.ItemEvacHeedWarning).Result, Is.EqualTo(ItemResult.Failed));
+            Assert.That(t.Sheet.Find(StageScoring.ItemReachAssembly).Result, Is.EqualTo(goal));
+            Assert.That(ScoreCalculator.Compute(t.Sheet, t.BuildEndState()).Outcome, Is.EqualTo(SessionOutcome.SafetyTermination));
+        }
+
         [TestCase(TestName = "IT-03-09 (TC-06-03, FR-01.05)")]
         public void StagesAreLockedUntilTheExpertReview()
         {

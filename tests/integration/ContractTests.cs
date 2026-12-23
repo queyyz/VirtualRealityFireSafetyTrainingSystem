@@ -126,6 +126,28 @@ namespace VRFireSafety.Integration
                 Assert.That(Errors(Schema("ComponentScore"), JsonSerializer.SerializeToNode(c, options)), Is.Empty);
         }
 
+        [TestCase(TestName = "IT-05-09 the game logs only the event types and codes that the test data checker knows")]
+        public void LoggedCodesAreTheDocumentedOnes()
+        {
+            string checker = System.IO.File.ReadAllText(System.IO.Path.Combine(TestData.RepoRoot, "tests", "data", "check.mjs"));
+            string list = System.Text.RegularExpressions.Regex.Match(checker, @"EVENT_TYPES = new Set\(\[(.*?)\]\)", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
+            var known = System.Text.RegularExpressions.Regex.Matches(list, "'([a-z_]+)'").Select(m => m.Groups[1].Value);
+            Assert.That(BehaviorLog.EventTypes, Is.EquivalentTo(known));
+
+            // The Unity layer cannot run here, so its calls are read from the source.
+            var calls = new System.Text.RegularExpressions.Regex(@"(?<![A-Za-z])(?:Event|[Ll]og|book\.Event)\((?:time, )?(?:[A-Za-z.]+ \? )?""([a-z_]+)""(?: : ""([a-z_]+)"")?");
+            string scripts = System.IO.Path.Combine(TestData.RepoRoot, "unity", "Assets", "FireSafetyTraining", "Scripts");
+            var logged = System.IO.Directory.GetFiles(scripts, "*.cs", System.IO.SearchOption.AllDirectories)
+                .SelectMany(f => calls.Matches(System.IO.File.ReadAllText(f)))
+                .SelectMany(m => new[] { m.Groups[1].Value, m.Groups[2].Value }).Where(x => x != "").Distinct().ToList();
+            Assert.That(logged.Except(BehaviorLog.EventTypes), Is.Empty);
+            Assert.That(logged, Has.Count.GreaterThan(20), "the pattern still finds the calls");
+
+            Assert.That(Enum.GetValues(typeof(ExtinguisherType)).Cast<ExtinguisherType>().Select(ExtinguisherRules.Code),
+                Is.EquivalentTo(new[] { "water", "foam", "abc", "co2", "clean_agent", "wet_chemical" }));
+            Assert.That(Enum.GetValues(typeof(PassStep)).Cast<PassStep>().Select(PassSequence.Code), Is.EqualTo(new[] { "pull", "aim", "squeeze", "sweep" }));
+        }
+
         [TestCase(TestName = "IT-05-08 status, outcome and warning codes of the prototype are in the contract")]
         public void PrototypeCodesAreInTheContract()
         {

@@ -71,7 +71,7 @@ namespace FireSafetyTraining
             string roomName = place == RuleCore.Venue.Classroom ? "classroom"
                 : place == RuleCore.Venue.Dormitory ? (useSideRoom ? "shared_kitchen" : "dorm_room")
                 : (useSideRoom ? "store_room" : "office_room");
-            v.Room = new StageZone(roomName, new Vector3(x0, FloorY - 1f, 0f), new Vector3(x1, FloorY + 4f, depth));
+            v.Room = new StageZone("room", new Vector3(x0, FloorY - 1f, 0f), new Vector3(x1, FloorY + 4f, depth));
             v.BuildRoomEquipment(x0, x1, roomName, !evacuation);
             v.BuildFurniture(scenario, x0, x1, depth);
             v.Decorate(scenario, x0, x1, depth);
@@ -100,11 +100,11 @@ namespace FireSafetyTraining
             v.Route.Add(new Vector3(26.5f, 0f, -1.5f));
             v.Route.Add(new Vector3(31.5f, 0f, -1.5f));
 
-            v.SmokeArea = new StageZone("corridor_smoke", new Vector3(-20f, FloorY - 1f, -3f), new Vector3(SmokeEnd(place), FloorY + 4f, -0.2f));
-            v.WarningArea = new StageZone("main_stairs_warning", new Vector3(-12f, FloorY - 1f, -3f), new Vector3(-7f, FloorY + 4f, 0f));
-            v.HazardArea = new StageZone("main_stairs_fire", new Vector3(-20f, FloorY - 1f, -3f), new Vector3(-12f, FloorY + 4f, 0f));
-            v.FireStairs = new StageZone("fire_stairs", new Vector3(16.2f, -1f, -3.2f), new Vector3(26.5f, 8f, 0.2f));
-            v.Assembly = new StageZone("assembly_point", new Vector3(31f, -1f, -4.5f), new Vector3(37f, 4f, 1.5f));
+            v.SmokeArea = new StageZone("smoke_corridor", new Vector3(-20f, FloorY - 1f, -3f), new Vector3(SmokeEnd(place), FloorY + 4f, -0.2f));
+            v.WarningArea = new StageZone("warning_main_stairs", new Vector3(-12f, FloorY - 1f, -3f), new Vector3(-7f, FloorY + 4f, 0f));
+            v.HazardArea = new StageZone("fire_main_stairs", new Vector3(-20f, FloorY - 1f, -3f), new Vector3(-12f, FloorY + 4f, 0f));
+            v.FireStairs = new StageZone("alternate_route", new Vector3(16.2f, -1f, -3.2f), new Vector3(26.5f, 8f, 0.2f));
+            v.Assembly = new StageZone("assembly", new Vector3(31f, -1f, -4.5f), new Vector3(37f, 4f, 1.5f));
             return v;
         }
 
@@ -119,10 +119,13 @@ namespace FireSafetyTraining
             return System.Math.Round(2.0 * (length / TrainingComfort.Speeds[1] + 3 * 2.0));
         }
 
-        /// <summary>Name of the place for the log.</summary>
+        /// <summary>
+        /// Name of the place for the log, the same in every venue: the first room is "room", names starting with "smoke" or
+        /// "fire" are smoke and fire. The warning zone inside the room is not a place of its own.
+        /// </summary>
         public string ZoneAt(Vector3 p)
         {
-            foreach (StageZone z in new[] { Assembly, FireStairs, Lift, Upstairs, Restroom, HazardSideRoom, HazardArea, WarningArea, RoomFire, RoomFireWarning, Room, SmokeArea })
+            foreach (StageZone z in new[] { Assembly, FireStairs, Lift, Upstairs, Restroom, HazardSideRoom, HazardArea, WarningArea, RoomFire, Room, SmokeArea })
                 if (z.Contains(p)) return z.Id;
             if (p.y > FloorY - 1f && p.x < 16.2f && p.z <= 0f) return "corridor";
             return "outside";
@@ -240,7 +243,7 @@ namespace FireSafetyTraining
             GameObject up = WorldKit.Box("StairsUp", Root, new Vector3(10.7f, 4.56f, 1.45f), new Vector3(1.6f, 0.2f, 3.1f), new Color(0.6f, 0.6f, 0.62f));
             up.transform.localRotation = Quaternion.Euler(-28f, 0f, 0f);
             WorldKit.Label("ขึ้นชั้นบน", Root, new Vector3(10.7f, 6.45f, -0.23f), Vector3.forward, 0.2f, Dark);
-            Upstairs = new StageZone("stairs_up", new Vector3(9.9f, FloorY + 0.35f, 0.4f), new Vector3(11.5f, FloorY + 4f, 2.8f));
+            Upstairs = new StageZone("upstairs", new Vector3(9.9f, FloorY + 0.35f, 0.4f), new Vector3(11.5f, FloorY + 4f, 2.8f));
         }
 
         /// <summary>Alarm button, rack and the way out, always on the door side so the exit is behind the trainee.</summary>
@@ -576,13 +579,13 @@ namespace FireSafetyTraining
             else
             {
                 SceneryFire.Create("RoomFire", Root, corner, new Vector3(1.4f, 0f, 1f), 70f);
-                RoomFire = new StageZone("room_fire", corner + new Vector3(-1.7f, -1f, -0.8f), corner + new Vector3(0.9f, 4f, 1.5f));
+                RoomFire = new StageZone("fire_room", corner + new Vector3(-1.7f, -1f, -0.8f), corner + new Vector3(0.9f, 4f, 1.5f));
                 RoomFireWarning = new StageZone("room_fire_warning", corner + new Vector3(-1.7f, -1f, -1.8f), corner + new Vector3(1.9f, 4f, 1.5f));
                 Smoke.Add(WorldKit.Smoke(Root, new Vector3(-1f, 6.7f, 5.5f), new Vector3(8f, 4f, 0.1f), 8f));
             }
             // The main room is entered from the corridor only through its door; the side room is lost.
             if (place != RuleCore.Venue.Classroom)
-                HazardSideRoom = new StageZone("side_room_fire", new Vector3(-15f, FloorY - 1f, 0f), new Vector3(-7f, FloorY + 4f, 6f));
+                HazardSideRoom = new StageZone("fire_side_room", new Vector3(-15f, FloorY - 1f, 0f), new Vector3(-7f, FloorY + 4f, 6f));
             foreach (float x in new[] { -13f, -8f, -3f, 2f, 7f })
                 if (x < SmokeEnd(place))
                     Smoke.Add(WorldKit.Smoke(Root, new Vector3(x, 6.7f, -1.5f), new Vector3(5f, 2.6f, 0.1f), x < -5f ? 14f : 6f));

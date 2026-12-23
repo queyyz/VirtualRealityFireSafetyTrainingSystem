@@ -168,6 +168,7 @@ namespace FireSafetyTraining
                 Zone = () => Venue.ZoneAt(Player.Feet),
                 ContinueLabel = ContinueLabel,
                 Continue = ContinueAfterFire,
+                Evacuate = text => TrainingProgram.GoToEvacuation(ProposalTrainingSession.Active.AlarmRaised, text),
                 Leave = TrainingProgram.GoToMenu
             });
             if (!started)
@@ -191,14 +192,14 @@ namespace FireSafetyTraining
             {
                 ProposalTrainingSession session = ProposalTrainingSession.Active;
                 if (session == null) return;
-                session.LogUse("door_used", "room_door", "asks_to_evacuate");
+                session.LogUse("room_door", "asks_to_evacuate");
                 session.AskEvacuate();
             };
             if (Venue.Breaker != null) Venue.Breaker.Used = () =>
             {
                 ProposalTrainingSession session = ProposalTrainingSession.Active;
                 if (session == null) return;
-                session.LogUse("breaker", "breaker", "switched_off");
+                session.LogUse("breaker", "switched_off");
                 // Whether this changes the fire class is a question for the expert (section 3.6 (2)).
                 Player.Toast("ตัดไฟแล้ว แต่ยังให้ถือว่าเป็นไฟประเภท C ห้ามใช้น้ำหรือโฟม", 5f);
             };
@@ -216,28 +217,29 @@ namespace FireSafetyTraining
             }
         }
 
-        private bool MustEvacuate()
-        {
-            return ProposalTrainingSession.Active != null && !ProposalTrainingSession.Active.FireIsOut;
-        }
-
         private string ContinueLabel()
         {
-            if (MustEvacuate()) return "ไปด่านอพยพ " + scenario.EvacuationId;
             RuleCore.ScenarioInfo next = TrainingProgram.NextInPlan();
             return next != null ? "ไปด่าน " + next.Id : "ฝึกด่านนี้อีกครั้ง";
         }
 
         private void ContinueAfterFire()
         {
-            if (MustEvacuate()) TrainingProgram.GoToEvacuation(ProposalTrainingSession.Active.AlarmRaised);
-            else if (TrainingProgram.IsEvaluation) TrainingProgram.GoToNextInPlan();
+            if (TrainingProgram.IsEvaluation) TrainingProgram.GoToNextInPlan();
             else TrainingProgram.Repeat();
         }
 
         // ---------------------------------------------------------------- result, pause, abort
 
+        /// <summary>After a fire stage that led here, its own result comes first, then this one (FR-04.05).</summary>
         private void ShowResult(string text)
+        {
+            if (TrainingProgram.FireResult == null) ShowOwnResult(text);
+            else MenuPanel.Open("ผลด่าน " + TrainingProgram.FireResultId, TrainingProgram.FireResult,
+                new List<MenuEntry> { new MenuEntry("ดูผลด่าน " + scenario.Id, () => ShowOwnResult(text)) });
+        }
+
+        private void ShowOwnResult(string text)
         {
             var items = new List<MenuEntry>();
             RuleCore.ScenarioInfo next = TrainingProgram.NextInPlan();

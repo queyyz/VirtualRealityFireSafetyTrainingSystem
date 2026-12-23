@@ -148,6 +148,9 @@ namespace FireSafetyTraining
                     else Aborted(record);
                 }, () => Aborted(record));
             }));
+            if (TrainingProgram.FireResult != null)
+                items.Add(new MenuEntry("ดูผลด่าน " + TrainingProgram.FireResultId, () => MenuPanel.Open("ผลด่าน " + TrainingProgram.FireResultId,
+                    TrainingProgram.FireResult, new List<MenuEntry> { new MenuEntry("ย้อนกลับ", () => Aborted(record)) }, () => Aborted(record))));
             bool saved = ProposalDataStore.IsSaved(record.session_id);
             if (!saved)
                 items.Insert(0, new MenuEntry("ลองบันทึกอีกครั้ง", () =>

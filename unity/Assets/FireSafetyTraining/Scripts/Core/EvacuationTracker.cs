@@ -114,7 +114,7 @@ namespace VRFireSafety.Core
             if (Math.Abs(DeltaAngle(lastHeading, p.HeadingDegrees)) >= TurnDegrees)
             {
                 lastHeading = p.HeadingDegrees;
-                log("turn", p.Zone, null, Num(p.HeadingDegrees));
+                log("turned", p.Zone, null, Num(p.HeadingDegrees));
             }
 
             if (!leftRoom && p.OutsideFirstRoom) LeaveRoom(p.Zone);
@@ -139,7 +139,6 @@ namespace VRFireSafety.Core
 
             if (p.InSmoke && sheet.Find(StageScoring.ItemCrouchInSmoke) != null)
             {
-                if (!smokeSeen) log("smoke_enter", p.Zone, null, p.IsLow ? "low" : "standing");
                 if (!p.IsLow)
                 {
                     if (!smokeSeen || standingInSmoke == 0) Warning = "มีควัน ให้ก้มต่ำ";
@@ -182,7 +181,7 @@ namespace VRFireSafety.Core
 
         public void DoorMoved(string doorId, bool open, bool passedFireExit)
         {
-            log(open ? "door_open" : "door_close", zone, doorId, null);
+            log(open ? "door_opened" : "door_closed", zone, doorId, null);
             if (doorId == "fire_exit_door" && passedFireExit) FireDoorClosed = !open;
         }
 
@@ -229,18 +228,16 @@ namespace VRFireSafety.Core
             {
                 bool inTime = Elapsed <= referenceSeconds;
                 sheet.SetOnce(StageScoring.ItemReachAssembly, inTime ? ItemResult.Passed : ItemResult.Failed);
-                log("assembly_reached", zone, null, Num(Elapsed) + (inTime ? "s:in_time" : "s:late"));
+                log("assembly_reached", zone, null, inTime ? "in_time" : "late");
             }
             else if (end == EvacuationEnd.TimeCap)
             {
                 sheet.SetOnce(StageScoring.ItemReachAssembly, ItemResult.Failed);
-                log("time_cap", zone, null, Num(CapSeconds) + "s");
             }
             else
             {
-                // The simulation stopped the trainee, so the goal could not be attempted.
-                sheet.SetOnce(StageScoring.ItemReachAssembly, ItemResult.NotApplicable);
-                if (end == EvacuationEnd.NoSafeExit) log("no_safe_exit", zone, null, null);
+                // Without a safe way out the goal could not be reached; walking into fire is the trainee's own mistake.
+                sheet.SetOnce(StageScoring.ItemReachAssembly, end == EvacuationEnd.NoSafeExit ? ItemResult.NotApplicable : ItemResult.Failed);
             }
 
             // Never in smoke on this path: not applicable. Everything else without a mistake is passed.
@@ -249,8 +246,8 @@ namespace VRFireSafety.Core
             Settle(StageScoring.ItemNoUpstairs, ItemResult.Passed);
             Settle(StageScoring.ItemNoRestroom, ItemResult.Passed);
             Settle(StageScoring.ItemNoElevator, ItemResult.Passed);
-            // Still in front of the fire: not followed, unless the simulation stopped the trainee. No warning at all: N/A.
-            AnswerWarning(end == EvacuationEnd.NoSafeExit ? ItemResult.NotApplicable : ItemResult.Failed);
+            // Still in front of the fire: not followed. No warning at all: N/A.
+            AnswerWarning(ItemResult.Failed);
             Settle(StageScoring.ItemEvacHeedWarning, ItemResult.NotApplicable);
             Settle(StageScoring.ItemEvacAlarm, ItemResult.Failed);
             return end;
@@ -264,7 +261,6 @@ namespace VRFireSafety.Core
         private void LeaveRoom(string where)
         {
             leftRoom = true;
-            log("leave_room", where, null, null);
             if (sheet.IsPending(StageScoring.ItemEvacAlarm))
             {
                 sheet.SetOnce(StageScoring.ItemEvacAlarm, ItemResult.Failed);
