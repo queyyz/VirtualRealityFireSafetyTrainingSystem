@@ -95,7 +95,7 @@ namespace FireSafetyTraining
         private ParticleSystem smoke;
         private Light glow;
         private Vector3 footprint;
-        private float level;
+        private float level = -1f;
 
         public static SceneryFire Create(string name, Transform parent, Vector3 position, Vector3 footprint, float level)
         {
@@ -118,9 +118,13 @@ namespace FireSafetyTraining
 
         public void SetLevel(float value)
         {
-            level = Mathf.Clamp(value, 0f, 100f);
+            value = Mathf.Clamp(value, 0f, 100f);
+            if (value == level) return;
+            level = value;
             float t = level / 100f;
-            bool on = level > 0.01f;
+            bool on = level > 0f; // the same limit as FireSimulation.IsExtinguished
+            // Flames go out at once; the last smoke drifts away.
+            if (!on) flames.Clear();
 
             ParticleSystem.EmissionModule emission = flames.emission;
             emission.enabled = on;

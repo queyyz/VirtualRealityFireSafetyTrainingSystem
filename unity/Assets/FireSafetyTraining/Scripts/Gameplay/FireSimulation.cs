@@ -33,7 +33,19 @@ namespace FireSafetyTraining
         private void Start()
         {
             // A copy of the project without the bought fire effect still has to show the fire.
-            if (GetComponentInChildren<ParticleSystem>(true) == null) gameObject.AddComponent<PlainFire>();
+            if (!HasOwnEffect()) gameObject.AddComponent<PlainFire>();
+        }
+
+        // Particles of a fire nested below this one are not its own. While the fire burns, a switched-off effect does not show it.
+        private bool HasOwnEffect()
+        {
+            if (GetComponentInChildren<Camera>(true) != null) return true; // the sandbox scene has a FireSimulation on the player: no flames there
+            foreach (ParticleSystem particles in GetComponentsInChildren<ParticleSystem>(true))
+            {
+                if (particles.GetComponentInParent<FireSimulation>(true) != this) continue;
+                if (IsExtinguished || particles.gameObject.activeInHierarchy) return true;
+            }
+            return false;
         }
 
         public void SetIntensity(float value)
