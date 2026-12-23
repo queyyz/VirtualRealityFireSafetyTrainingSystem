@@ -6,9 +6,9 @@
 
 | รหัส | เรื่อง | ความรุนแรง | พบที่ commit | สถานะ | issue |
 | --- | --- | --- | --- | --- | --- |
-| DEF-01 | ถังที่ได้ผลครึ่งเดียวไม่ทำงานตาม FR-02.13 | major | `68d56a0` | แก้แล้วใน `55cbd75` | – |
-| DEF-02 | แบบคะแนนด่านอพยพไม่แยกตามด่าน | major | `68d56a0` | แก้แล้วใน `55cbd75` | – |
-| DEF-03 | events.csv ขาด 5 คอลัมน์ | minor | `68d56a0` | แก้แล้วใน `55cbd75` | – |
+| DEF-01 | ถังที่ได้ผลครึ่งเดียวไม่ทำงานตาม FR-02.13 | major | `68d56a0` | แก้แล้วใน `55cbd75` รอตรวจใน Unity | [#25](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/25) |
+| DEF-02 | แบบคะแนนด่านอพยพไม่แยกตามด่าน | major | `68d56a0` | แก้แล้วใน `55cbd75` รอตรวจใน Unity | [#26](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/26) |
+| DEF-03 | events.csv ขาด 5 คอลัมน์ | minor | `68d56a0` | แก้แล้วใน `55cbd75` รอตรวจใน Unity | [#27](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/27) |
 | DEF-04 | ถังหมดแล้วไม่เตือนให้อพยพ | major | `b707c49` | เปิดอยู่ | [#16](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/16) |
 | DEF-05 | ทำผิดในด่านอพยพถูกหักน้อยเกินไป จึงผ่านได้ | major | `b707c49` | เปิดอยู่ | [#17](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/17) |
 | DEF-06 | หัวข้อคำเตือนได้คะแนนเต็มทั้งที่ไม่มีคำเตือน | major | `b707c49` | เปิดอยู่ | [#18](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/18) |
