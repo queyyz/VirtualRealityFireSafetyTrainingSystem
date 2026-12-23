@@ -1,0 +1,42 @@
+# รันชุดทดสอบอัตโนมัติทุก pull request (D15 ของรายวิชา ENGSE601)
+# quality gate: ทุก job ต้องผ่านก่อน merge
+name: test
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - name: unit test ของกฎในเกม (quality gate)
+        run: dotnet test tests/VRFireSafety.Core.Tests
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - name: ทดสอบชุดข้อมูลสังเคราะห์ (quality gate)
+        run: npm run test:data
+      - name: integration test (quality gate)
+        run: dotnet test tests/integration

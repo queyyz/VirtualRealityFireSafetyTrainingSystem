@@ -278,7 +278,7 @@ adb install -r .\<ไฟล์>.apk
   3. ผู้รีวิวจากทีมอื่นอย่างน้อย 1 คนให้ความเห็น แล้วกด **Approve** หรือ **Request changes** ในแท็บ Files changed ผู้รีวิวไม่ push และไม่ merge
   4. ธนพลแก้ตามความเห็นและแก้ merge conflict ให้หมด ถ้ามี commit ใหม่หลัง Approve ให้ผู้รีวิวดูอีกครั้ง
   5. ธนพล merge เมื่อได้ Approve, `lint` ผ่าน และไม่มี conflict
-- **CI ที่รันทุก pull request:** [`.github/workflows/lint.yml`](.github/workflows/lint.yml) รัน markdownlint ต้องไม่มีข้อผิดพลาดก่อน merge กฎอยู่ใน [`.markdownlint-cli2.jsonc`](.markdownlint-cli2.jsonc) รันบนเครื่องด้วย `npm ci` แล้ว `npm run lint` (ตรวจเฉพาะเอกสารใน repository นี้ ยังไม่ตรวจโค้ด C#)
+- **CI ที่รันทุก pull request:** [`.github/workflows/lint.yml`](.github/workflows/lint.yml) รัน markdownlint ต้องไม่มีข้อผิดพลาดก่อน merge กฎอยู่ใน [`.markdownlint-cli2.jsonc`](.markdownlint-cli2.jsonc) รันบนเครื่องด้วย `npm ci` แล้ว `npm run lint` ส่วน [`.github/workflows/test.yml`](.github/workflows/test.yml) รัน unit test, integration test และตรวจชุดข้อมูลทดสอบ
 - **เปลี่ยน SRS:** SRS ฉบับ 1.3 เป็น baseline ให้เปิด issue ติดป้าย `type:change` ก่อน ไม่แก้ SRS ตรง
 - **รุ่นของเอกสาร:** ใช้ git tag เช่น `srs-v1.0`, `srs-v1.3`, `sdd-v1.0`
 - **รุ่นที่ใช้ประเมิน:** บันทึก Git Tag รุ่นแอป รุ่นกฎ และแบบประเมินเมื่อผ่านเกณฑ์ตรึงรุ่น และไม่รวมข้อมูลต่างรุ่นโดยไม่มีเหตุผลรองรับ

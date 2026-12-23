@@ -89,12 +89,23 @@ namespace VRFireSafety.Tests
                 CsvExport.WriteAtomic(path, "เดิม");
                 CsvExport.WriteAtomic(path, "ใหม่");
                 Assert.That(File.ReadAllBytes(path).Take(3), Is.EqualTo(new byte[] { 0xEF, 0xBB, 0xBF }), "UTF-8 BOM");
-                using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) // blocks replace on Windows
-                    Assert.That(() => CsvExport.WriteAtomic(path, "เสีย"), Throws.InstanceOf<Exception>());
-                Assert.That(File.ReadAllText(path), Is.EqualTo("ใหม่"));
-                Assert.That(File.Exists(path + ".tmp"), Is.False);
+                // A lone surrogate cannot be stored as UTF-8, so the read-back check fails on every system.
+                Assert.That(() => CsvExport.WriteAtomic(path, "เสีย\uD800"), Throws.InstanceOf<IOException>());
+                AssertOldFileKept(path);
+                if (OperatingSystem.IsWindows()) // only Windows refuses to replace an open file
+                {
+                    using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                        Assert.That(() => CsvExport.WriteAtomic(path, "เสีย"), Throws.InstanceOf<Exception>());
+                    AssertOldFileKept(path);
+                }
             }
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+        }
+
+        private static void AssertOldFileKept(string path)
+        {
+            Assert.That(File.ReadAllText(path), Is.EqualTo("ใหม่"));
+            Assert.That(File.Exists(path + ".tmp"), Is.False);
         }
     }
 }

@@ -1,17 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Compiles the Unity-free rule code from the game in unity/. -->
+  <!-- Compiles the Unity-free rule code from the game in unity/. Set VRFS_CORE_DIR to test another copy of the game. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DebugType>portable</DebugType>
+    <VRFS_CORE_DIR Condition="'$(VRFS_CORE_DIR)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../unity/Assets/FireSafetyTraining/Scripts/Core'))</VRFS_CORE_DIR>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(VRFS_CORE_DIR)/**/*.cs" LinkBase="Core" />
   </ItemGroup>
   <Target Name="CheckCoreDir" BeforeTargets="CoreCompile">
-    <Error Condition="'$(VRFS_CORE_DIR)' == '' Or !Exists('$(VRFS_CORE_DIR)/FireModel.cs')"
-           Text="Set VRFS_CORE_DIR to Assets/FireSafetyTraining/Scripts/Core of the game project. See tests/README.md." />
+    <Error Condition="!Exists('$(VRFS_CORE_DIR)/FireModel.cs')"
+           Text="No game rules in $(VRFS_CORE_DIR). See tests/README.md." />
   </Target>
 </Project>
