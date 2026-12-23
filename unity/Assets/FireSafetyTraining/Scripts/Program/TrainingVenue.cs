@@ -42,6 +42,8 @@ namespace FireSafetyTraining
 
         public StageZone RoomFireWarning, RoomFire, Room, SmokeArea, WarningArea, HazardArea, HazardSideRoom, Lift, Upstairs, Restroom, FireStairs, Assembly;
 
+        private float doorX;
+
         private static readonly Color Wall = new Color(0.86f, 0.84f, 0.8f);
         private static readonly Color Floor = new Color(0.55f, 0.55f, 0.58f);
         private static readonly Color DoorBrown = new Color(0.55f, 0.38f, 0.22f);
@@ -91,6 +93,7 @@ namespace FireSafetyTraining
             }
 
             float doorX = x1 - 2f;
+            v.doorX = doorX;
             v.Route.Add(v.SpawnPosition);
             v.Route.Add(new Vector3(x1 - 0.8f, FloorY, 1f)); // alarm button beside the door
             v.Route.Add(new Vector3(doorX, FloorY, 0.6f));
@@ -125,6 +128,8 @@ namespace FireSafetyTraining
         /// </summary>
         public string ZoneAt(Vector3 p)
         {
+            // The doorway belongs to neither side: the same limits as InFirstRoom and OutsideFirstRoom in EvacuationSession.
+            if (p.y > FloorY - 1f && p.z >= -0.5f && p.z <= 0.3f && Mathf.Abs(p.x - doorX) < DoorWidth / 2f + 0.2f) return "door";
             foreach (StageZone z in new[] { Assembly, FireStairs, Lift, Upstairs, Restroom, HazardSideRoom, HazardArea, WarningArea, RoomFire, Room, SmokeArea })
                 if (z.Contains(p)) return z.Id;
             if (p.y > FloorY - 1f && p.x < 16.2f && p.z <= 0f) return "corridor";

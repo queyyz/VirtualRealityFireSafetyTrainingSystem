@@ -454,6 +454,7 @@ namespace FireSafetyTraining
         public void Abort(string source)
         {
             if (saved || phase == Phase.Intro) return;
+            StopSpray();
             Event("session_aborted", null, null, source);
             var end = new RuleCore.StageEndState { Aborted = true, CriticalError = model != null && model.CriticalErrorOccurred };
             Finish(end, "aborted", "", false);
@@ -509,7 +510,7 @@ namespace FireSafetyTraining
             // is the trainee's choice (browsing the hotbar or pulling a pin is not), hit or miss.
             if (spraying && sheet.IsPending(RuleCore.StageScoring.ItemFirstExtinguisher))
             {
-                JudgeChoice(actor, "first_extinguisher");
+                JudgeChoice(actor, "ext_confirmed");
             }
 
             TrackSweep(actor, onBase);
@@ -535,6 +536,7 @@ namespace FireSafetyTraining
 
             if (tick.NewWarning != RuleCore.EvacuationReason.None)
             {
+                StopSpray();
                 Event("warning", null, null, RuleCore.FireModel.ReasonCode(tick.NewWarning));
                 phase = Phase.WarningChoice;
                 LockAll();
@@ -804,6 +806,7 @@ namespace FireSafetyTraining
 
         private void FinishExtinguished()
         {
+            StopSpray();
             Event("fire_out", null, null, null);
 
             RuleCore.StageEndState end = RuleCore.StageScoring.FinishFireStage(sheet, pass, RuleCore.FireStageEnd.Extinguished, model.CriticalErrorOccurred);
@@ -845,6 +848,7 @@ namespace FireSafetyTraining
             string text = SessionBook.ResultText(sheet, result, note, stored, storeMessage);
             if (config != null && !FireIsOut)
             {
+                if (!stored) TrainingProgram.Notice = storeMessage; // the result comes only after the evacuation, which may be aborted
                 config.Evacuate(text);
                 return;
             }
