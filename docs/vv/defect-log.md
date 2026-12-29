@@ -18,9 +18,9 @@
 | DEF-10 | ค่า mode, status และ stop_reason ไม่ตรง SRS และ SDD | minor | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#22](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/22) |
 | DEF-11 | ใช้ถังอันตรายแต่ฉีดไม่โดนไฟแล้วไม่เตือน | major | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#23](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/23) |
 | DEF-12 | พิกัดติดลบใน events.csv มีเครื่องหมาย ' นำหน้า | minor | `b707c49` | แก้แล้วใน `55d18f3` รอตรวจใน Unity | [#24](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/24) |
-| DEF-13 | มีหน้าผลคั่นก่อนด่านอพยพ และกดออกได้ | major | `55d18f3` | แก้แล้วใน `7bebc17` รอตรวจใน Unity | ยังไม่ได้เปิด |
-| DEF-14 | คำเตือนมีแต่ข้อความ ไม่มีเสียง | major | `2df7c0b` | แก้แล้วใน `a2fd7e2`, `f51e4f5` และ `81fc548` รอตรวจใน Unity | ยังไม่ได้เปิด |
-| DEF-15 | เหตุผลที่ยุติเพื่อความปลอดภัยอยู่ใต้คะแนน | minor | `2df7c0b` | แก้แล้วใน `a2fd7e2` รอตรวจใน Unity | ยังไม่ได้เปิด |
+| DEF-13 | มีหน้าผลคั่นก่อนด่านอพยพ และกดออกได้ | major | `55d18f3` | แก้แล้วใน `7bebc17` รอตรวจใน Unity | [#36](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/36) |
+| DEF-14 | คำเตือนมีแต่ข้อความ ไม่มีเสียง | major | `2df7c0b` | แก้แล้วใน `a2fd7e2`, `f51e4f5` และ `81fc548` รอตรวจใน Unity | [#37](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/37) |
+| DEF-15 | เหตุผลที่ยุติเพื่อความปลอดภัยอยู่ใต้คะแนน | minor | `2df7c0b` | แก้แล้วใน `a2fd7e2` รอตรวจใน Unity | [#38](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/issues/38) |
 
 รายละเอียดของ DEF-01 ถึง DEF-03 อยู่ใน[รายงาน CP3](cp3/02-unit-test-and-coverage.md) ข้อ 3 ส่วน DEF-04 และ DEF-08 เคยบันทึกไว้ท้ายข้อเดียวกันจากการอ่านโค้ด ตอนนี้มีเทสต์ยืนยันแล้ว
 
