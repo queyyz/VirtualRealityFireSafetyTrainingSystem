@@ -540,6 +540,7 @@ namespace FireSafetyTraining
                 Event("warning", null, null, RuleCore.FireModel.ReasonCode(tick.NewWarning));
                 phase = Phase.WarningChoice;
                 LockAll();
+                WarningSound.Play(RuleCore.FireModel.ReasonCode(tick.NewWarning));
                 ShowPanel("ระบบแนะนำให้อพยพ\n\n" + RuleCore.FireModel.ThaiReason(tick.NewWarning) +
                           (tick.CriticalApplied
                               ? "\n" + RuleCore.ExtinguisherRules.WrongChoiceExplanation(fireClass, ProposalRules.ToCore(TypeOf(actor)))
@@ -641,7 +642,10 @@ namespace FireSafetyTraining
             Event(eventType, ObjectId(chosen), null, suitable ? "suitable" : "unsuitable");
             Progress();
             if (!suitable)
+            {
                 TrainingScoreboard.SetStatus(RuleCore.ExtinguisherRules.WrongChoiceExplanation(fireClass, type));
+                WarningSound.Play(RuleCore.WarningCatalog.WrongExtinguisher);
+            }
             else if (config != null)
                 TrainingScoreboard.SetStatus("ยืนยัน" + RuleCore.ExtinguisherRules.ThaiName(type) + "แล้ว  ต่อไป: ดึงสลัก (R / Grip ซ้าย)");
             else
@@ -788,6 +792,7 @@ namespace FireSafetyTraining
                 ? "PASS: " + RuleCore.PassSequence.ThaiName(step) + " ถูกต้อง"
                 : "PASS: " + RuleCore.PassSequence.ThaiName(step) + " ผิดลำดับ  ข้าม: " +
                   string.Join(", ", skipped.ConvertAll(RuleCore.PassSequence.ThaiName).ToArray()));
+            if (result != RuleCore.ItemResult.Passed) WarningSound.Play(RuleCore.WarningCatalog.PassOutOfOrder);
             nextStatusTime = Time.unscaledTime + 1.5f; // let the trainee read it
         }
 
@@ -845,7 +850,7 @@ namespace FireSafetyTraining
             LockAll();
             FireExtinguisherInventory.InputLocked = true;
 
-            string text = SessionBook.ResultText(sheet, result, note, stored, storeMessage);
+            string text = RuleCore.ResultPage.Text(sheet, result, note, stored, storeMessage);
             if (config != null && !FireIsOut)
             {
                 if (!stored) TrainingProgram.Notice = storeMessage; // the result comes only after the evacuation, which may be aborted

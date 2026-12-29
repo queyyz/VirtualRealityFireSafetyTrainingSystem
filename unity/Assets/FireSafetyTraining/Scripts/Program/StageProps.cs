@@ -192,8 +192,8 @@ namespace FireSafetyTraining
         private void Update()
         {
             if (!source.isPlaying) return;
-            // Quieter while a menu is open so it can be read, but still a warning.
-            source.volume = TrainingComfort.WarningVolume * (TrainingPause.IsPaused ? 0.5f / TrainingComfort.WarningVolume : 1f);
+            // Quieter while a menu is open or another warning sounds, but still a warning.
+            source.volume = TrainingPause.IsPaused || WarningSound.IsPlaying ? 0.5f : TrainingComfort.WarningVolume;
         }
 
         private static AudioClip Tone()

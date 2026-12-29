@@ -201,7 +201,7 @@ namespace FireSafetyTraining
                 if (session == null) return;
                 session.LogUse("breaker", "switched_off");
                 // Whether this changes the fire class is a question for the expert (section 3.6 (2)).
-                Player.Toast("ตัดไฟแล้ว แต่ยังให้ถือว่าเป็นไฟประเภท C ห้ามใช้น้ำหรือโฟม", 5f);
+                Player.Warn(RuleCore.WarningCatalog.StillClassC, 5f);
             };
         }
 

@@ -247,24 +247,17 @@ namespace VRFireSafety.Core
         {
             switch (reason)
             {
-                case EvacuationReason.FireTooLarge: return "level_60";
-                case EvacuationReason.AgentEmpty: return "agent_empty";
-                case EvacuationReason.CriticalError: return "critical_error";
-                case EvacuationReason.TimeLimit: return "over_60_seconds";
+                case EvacuationReason.FireTooLarge: return WarningCatalog.FireTooLarge;
+                case EvacuationReason.AgentEmpty: return WarningCatalog.AgentEmpty;
+                case EvacuationReason.CriticalError: return WarningCatalog.CriticalError;
+                case EvacuationReason.TimeLimit: return WarningCatalog.TimeLimit;
             }
             return "";
         }
 
         public static string ThaiReason(EvacuationReason reason)
         {
-            switch (reason)
-            {
-                case EvacuationReason.FireTooLarge: return "ไฟลุกลามจนเกินกว่าถังดับเพลิงจะควบคุมได้";
-                case EvacuationReason.AgentEmpty: return "สารในถังหมดแล้วแต่ไฟยังไม่ดับ";
-                case EvacuationReason.CriticalError: return "เกิดข้อผิดพลาดวิกฤตจากการใช้ถังผิดชนิด";
-                case EvacuationReason.TimeLimit: return "ใช้เวลาดับไฟนานเกิน 60 วินาทีแล้ว";
-            }
-            return "";
+            return WarningCatalog.Text(ReasonCode(reason));
         }
     }
 }
