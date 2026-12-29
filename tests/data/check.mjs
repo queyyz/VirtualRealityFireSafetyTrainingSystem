@@ -47,9 +47,9 @@ export function itemsFromEvents(stage, events, reference) {
     let passed = 0, judged = 0;
     for (const step of ['pull', 'aim', 'squeeze', 'sweep']) {
       const e = all('pass_step', x => x.step_id === step)[0];
-      if (e) { judged++; if (done.every(d => d < e.timestamp) && !done.includes(Infinity)) passed++; }
+      if (e) { judged++; if (done.every(d => d < events.indexOf(e))) passed++; } // ลำดับในไฟล์ เพราะ timestamp อาจเท่ากัน
       else if (out) judged++; // ดับไฟแล้วแต่ข้ามขั้นนี้
-      done.push(e ? e.timestamp : Infinity);
+      done.push(e ? events.indexOf(e) : Infinity);
     }
     return [[+look, 1], [+alarm + +decision, 2], first ? [+SUITABLE[stage].split(' ').includes(first.object_id), 1] : [0, 0], first ? [passed, judged] : [0, 0], [obeyed, warned]];
   }

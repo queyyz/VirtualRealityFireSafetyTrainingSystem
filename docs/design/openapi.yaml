@@ -1,8 +1,8 @@
 openapi: "3.1.0"
 info:
   title: VR Fire Safety Training System - สัญญาระหว่างโมดูล
-  version: "1.0.0"
-  description: "สัญญาการเรียกระหว่างชั้น XR & UI กับโมดูลใน VR App ตาม SDD ฉบับ 1.0 หัวข้อ 6.2 ไม่ใช่ API บนเครือข่าย ระบบไม่มีเซิร์ฟเวอร์และไม่เปิดพอร์ต (CON-03, DR-04)"
+  version: "1.1.0"
+  description: "สัญญาการเรียกระหว่างชั้น XR & UI กับโมดูลใน VR App ตาม SDD ฉบับ 1.1 หัวข้อ 6.2 ไม่ใช่ API บนเครือข่าย ระบบไม่มีเซิร์ฟเวอร์และไม่เปิดพอร์ต (CON-03, DR-04)"
 servers:
   - url: "/"
     description: ภายในโปรเซสของแอปเดียวกัน ไม่มี host จริง
@@ -1417,6 +1417,11 @@ components:
     EndReason:
       type: string
       enum: ["lesson_done", "fire_out", "evacuate", "continue_after_warning", "assembly", "time_over", "no_safe_exit", "aborted", "app_closed"]
+      description: no_safe_exit ใช้เมื่อไม่มีทางออกที่ปลอดภัยตามแบบจำลอง (FR-03.07) โมดูลที่เรียกตรวจว่าเหตุผลใช้กับด่านนั้นได้ก่อนเรียก finishSession
+    EventType:
+      type: string
+      enum: ["session_started", "session_paused", "session_resumed", "session_aborted", "session_ended", "topic_viewed", "zone_entered", "zone_exited", "path_point", "turned", "door_opened", "door_closed", "alarm_pressed", "object_used", "fire_door_after_exit", "hint", "fire_looked_at", "ext_picked", "ext_confirmed", "ext_corrected", "pass_step", "spray_started", "spray_stopped", "fire_spread", "fire_reignited", "fire_out", "evacuate_chosen", "assembly_reached", "warning", "warning_response", "violation", "critical_error"]
+      description: ชนิดเหตุการณ์ทั้งหมดที่บันทึกได้ (FR-04.01) ค่าอื่นถือว่าไฟล์เสียหาย
     ScenarioSummary:
       type: object
       additionalProperties: false
@@ -1523,7 +1528,7 @@ components:
         session_id:
           type: string
         event_type:
-          type: string
+          $ref: "#/components/schemas/EventType"
         zone_id:
           type: ["string", "null"]
         object_id:
@@ -1549,7 +1554,7 @@ components:
           type: string
           format: date-time
         event_type:
-          type: string
+          $ref: "#/components/schemas/EventType"
         zone_id:
           type: ["string", "null"]
         object_id:
