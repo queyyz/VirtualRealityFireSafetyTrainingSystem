@@ -364,6 +364,7 @@ namespace FireSafetyTraining
                     break;
                 case Phase.WarningChoice:
                     TickWarning(Time.deltaTime);
+                    if (panelWarning != null) break; // no answer counts before the warning has been shown
                     if (Pressed(yesAction))
                     {
                         Event("warning_response", null, null, "evacuate");
@@ -445,10 +446,12 @@ namespace FireSafetyTraining
             ShowPanel("ยืนยันการอพยพ\n\nต้องการหยุดดับไฟและอพยพหรือไม่?\n\n[Y / ปุ่ม A] อพยพ     [N / ปุ่ม B] กลับไปฝึกต่อ");
         }
 
-        /// <summary>Logs the use of an object that has no effect on the score (door, breaker).</summary>
-        public void LogUse(string objectId, string result)
+        /// <summary>Logs the use of an object that has no effect on the score (door, breaker). False: a question or the result is open, so nothing was used.</summary>
+        public bool LogUse(string objectId, string result)
         {
-            if (phase == Phase.Active) Event("object_used", objectId, null, result);
+            if (phase != Phase.Active) return false;
+            Event("object_used", objectId, null, result);
+            return true;
         }
 
         /// <summary>Stops without a score (FR-05.02). The reason can be filled in later by the evaluator.</summary>
