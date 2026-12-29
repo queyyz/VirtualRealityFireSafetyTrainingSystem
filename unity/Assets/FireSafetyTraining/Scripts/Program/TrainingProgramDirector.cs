@@ -198,10 +198,9 @@ namespace FireSafetyTraining
             if (Venue.Breaker != null) Venue.Breaker.Used = () =>
             {
                 ProposalTrainingSession session = ProposalTrainingSession.Active;
-                if (session == null) return;
-                session.LogUse("breaker", "switched_off");
+                if (session == null || !session.LogUse("breaker", "switched_off")) return;
                 // Whether this changes the fire class is a question for the expert (section 3.6 (2)).
-                Player.Toast("ตัดไฟแล้ว แต่ยังให้ถือว่าเป็นไฟประเภท C ห้ามใช้น้ำหรือโฟม", 5f);
+                Player.Warn(RuleCore.WarningCatalog.StillClassC, 5f);
             };
         }
 

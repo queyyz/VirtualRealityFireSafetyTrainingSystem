@@ -72,7 +72,9 @@ namespace VRFireSafety.Core
         public bool AlarmRaised { get; private set; }
         public bool LeftFirstRoom { get { return leftRoom; } }
         /// <summary>Message to show now, or null. Set by the last Tick.</summary>
-        public string Warning { get; private set; }
+        public string Warning { get { return WarningCode == null ? null : WarningCatalog.Text(WarningCode); } }
+        /// <summary>Code of that message in <see cref="WarningCatalog"/>, or null.</summary>
+        public string WarningCode { get; private set; }
 
         public void RaiseAlarm()
         {
@@ -84,7 +86,7 @@ namespace VRFireSafety.Core
 
         public EvacuationEnd Tick(double dt, EvacuationInput p)
         {
-            Warning = null;
+            WarningCode = null;
             if (End != EvacuationEnd.None) return End;
             if (dt < 0) dt = 0;
             Elapsed += dt;
@@ -119,7 +121,7 @@ namespace VRFireSafety.Core
 
             if (!leftRoom && p.OutsideFirstRoom) LeaveRoom(p.Zone);
             if (leftRoom && p.InFirstRoom && !wasInRoom)
-                Error(StageScoring.ItemNoReturn, "returned_to_room", p.Zone, "ออกจากห้องแล้วห้ามย้อนกลับเข้าไป");
+                Error(StageScoring.ItemNoReturn, WarningCatalog.ReturnedToRoom, p.Zone);
             // The doorway belongs to neither side, so the last clear side is remembered.
             if (p.InFirstRoom) wasInRoom = true;
             else if (p.OutsideFirstRoom) wasInRoom = false;
@@ -127,24 +129,24 @@ namespace VRFireSafety.Core
             if (p.InElevator && !wasElevator)
             {
                 elevatorUsed = true;
-                Error(StageScoring.ItemNoElevator, "entered_elevator", p.Zone, "ห้ามใช้ลิฟต์เมื่อเกิดเพลิงไหม้ ให้ใช้บันไดหนีไฟ");
+                Error(StageScoring.ItemNoElevator, WarningCatalog.EnteredElevator, p.Zone);
             }
             wasElevator = p.InElevator;
             if (p.Upstairs && !wasUpstairs)
-                Error(StageScoring.ItemNoUpstairs, "went_upstairs", p.Zone, "ห้ามหนีขึ้นชั้นบน ให้ลงไปทางออก");
+                Error(StageScoring.ItemNoUpstairs, WarningCatalog.WentUpstairs, p.Zone);
             wasUpstairs = p.Upstairs;
             if (p.InRestroom && !wasRestroom)
-                Error(StageScoring.ItemNoRestroom, "entered_restroom", p.Zone, "ห้ามหลบในห้องน้ำ เพราะไม่มีทางออก");
+                Error(StageScoring.ItemNoRestroom, WarningCatalog.EnteredRestroom, p.Zone);
             wasRestroom = p.InRestroom;
 
             if (p.InSmoke && sheet.Find(StageScoring.ItemCrouchInSmoke) != null)
             {
                 if (!p.IsLow)
                 {
-                    if (!smokeSeen || standingInSmoke == 0) Warning = "มีควัน ให้ก้มต่ำ";
+                    if (!smokeSeen || standingInSmoke == 0) WarningCode = WarningCatalog.StandingInSmoke;
                     standingInSmoke += dt;
                     if (standingInSmoke > StandingInSmokeSeconds && sheet.IsPending(StageScoring.ItemCrouchInSmoke))
-                        Error(StageScoring.ItemCrouchInSmoke, "standing_in_smoke", p.Zone, "มีควัน ให้ก้มต่ำ");
+                        Error(StageScoring.ItemCrouchInSmoke, WarningCatalog.StandingInSmoke, p.Zone);
                 }
                 smokeSeen = true;
             }
@@ -154,8 +156,8 @@ namespace VRFireSafety.Core
                 warnings++;
                 if (warnings > 1) sheet.FindComponent(StageScoring.EvacWarning).Items.Add(StageScoring.EvacuationWarningItem(warnings));
                 openWarning = StageScoring.EvacuationWarningItem(warnings).Id;
-                log("warning", p.Zone, null, "blocked_route");
-                Warning = "ข้างหน้ามีไฟ ห้ามเข้าใกล้ ให้ถอยออกแล้วไปทางบันไดหนีไฟ";
+                log("warning", p.Zone, null, WarningCatalog.BlockedRoute);
+                WarningCode = WarningCatalog.BlockedRoute;
             }
             else if (!p.InWarningZone && wasWarning && !p.InHazard)
             {
@@ -268,12 +270,12 @@ namespace VRFireSafety.Core
             }
         }
 
-        private void Error(string item, string what, string where, string message)
+        private void Error(string item, string what, string where)
         {
             // Every mistake is logged; the item loses points once, and only in stages that score it.
             if (sheet.Find(item) != null) sheet.SetOnce(item, ItemResult.Failed);
             log("violation", where, item, what);
-            Warning = message;
+            WarningCode = what;
         }
 
         private static double DeltaAngle(double a, double b)

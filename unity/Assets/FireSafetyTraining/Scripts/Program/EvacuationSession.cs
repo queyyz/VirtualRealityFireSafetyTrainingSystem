@@ -85,7 +85,7 @@ namespace FireSafetyTraining
             RuleCore.EvacuationEnd end = tracker.Tick(Time.deltaTime, Observe());
             if (tracker.Warning != null)
             {
-                player.Toast(tracker.Warning, 4f);
+                player.Warn(tracker.WarningCode);
                 Progress();
             }
             if (end != RuleCore.EvacuationEnd.None)
@@ -162,7 +162,7 @@ namespace FireSafetyTraining
         private void PressLift()
         {
             Log("object_used", lastZone, "elevator_button", "not_working");
-            player.Toast("ลิฟต์ใช้งานไม่ได้เมื่อเกิดเพลิงไหม้ ให้ใช้บันไดหนีไฟ");
+            player.Warn(RuleCore.WarningCatalog.ElevatorNotWorking);
             Progress();
         }
 
@@ -207,7 +207,7 @@ namespace FireSafetyTraining
                 Log("fire_door_after_exit", lastZone, "fire_exit_door", tracker.FireDoorClosed ? "closed" : "left_open");
 
             RuleCore.ScoreResult result = book.Finish(tracker.Elapsed, tracker.Sheet, end, endReason, pausedSeconds, out bool stored, out string storeMessage);
-            string text = SessionBook.ResultText(tracker.Sheet, result, note, stored, storeMessage);
+            string text = RuleCore.ResultPage.Text(tracker.Sheet, result, note, stored, storeMessage);
             if (stairsStage && tracker.End == RuleCore.EvacuationEnd.Arrived)
                 text += tracker.FireDoorClosed
                     ? "\nทำได้ดี: ปิดประตูหนีไฟหลังออกมาแล้ว (ไม่มีผลต่อคะแนน)"
