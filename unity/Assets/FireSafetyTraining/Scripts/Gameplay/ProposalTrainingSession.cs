@@ -87,6 +87,7 @@ namespace FireSafetyTraining
         private bool saved;
         private double pausedSeconds;
         private bool panelWanted;
+        private string panelWarning; // the panel shows this warning and has not played its sound yet
         private bool helpPause;
         private bool choicePause;
         private string sceneName = "";
@@ -363,6 +364,7 @@ namespace FireSafetyTraining
                     break;
                 case Phase.WarningChoice:
                     TickWarning(Time.deltaTime);
+                    if (panelWarning != null) break; // no answer counts before the warning has been shown
                     if (Pressed(yesAction))
                     {
                         Event("warning_response", null, null, "evacuate");
@@ -444,10 +446,12 @@ namespace FireSafetyTraining
             ShowPanel("ยืนยันการอพยพ\n\nต้องการหยุดดับไฟและอพยพหรือไม่?\n\n[Y / ปุ่ม A] อพยพ     [N / ปุ่ม B] กลับไปฝึกต่อ");
         }
 
-        /// <summary>Logs the use of an object that has no effect on the score (door, breaker).</summary>
-        public void LogUse(string objectId, string result)
+        /// <summary>Logs the use of an object that has no effect on the score (door, breaker). False: a question or the result is open, so nothing was used.</summary>
+        public bool LogUse(string objectId, string result)
         {
-            if (phase == Phase.Active) Event("object_used", objectId, null, result);
+            if (phase != Phase.Active) return false;
+            Event("object_used", objectId, null, result);
+            return true;
         }
 
         /// <summary>Stops without a score (FR-05.02). The reason can be filled in later by the evaluator.</summary>
@@ -540,6 +544,7 @@ namespace FireSafetyTraining
                 Event("warning", null, null, RuleCore.FireModel.ReasonCode(tick.NewWarning));
                 phase = Phase.WarningChoice;
                 LockAll();
+                panelWarning = RuleCore.FireModel.ReasonCode(tick.NewWarning);
                 ShowPanel("ระบบแนะนำให้อพยพ\n\n" + RuleCore.FireModel.ThaiReason(tick.NewWarning) +
                           (tick.CriticalApplied
                               ? "\n" + RuleCore.ExtinguisherRules.WrongChoiceExplanation(fireClass, ProposalRules.ToCore(TypeOf(actor)))
@@ -641,7 +646,10 @@ namespace FireSafetyTraining
             Event(eventType, ObjectId(chosen), null, suitable ? "suitable" : "unsuitable");
             Progress();
             if (!suitable)
+            {
                 TrainingScoreboard.SetStatus(RuleCore.ExtinguisherRules.WrongChoiceExplanation(fireClass, type));
+                WarningSound.Play(RuleCore.WarningCatalog.WrongExtinguisher);
+            }
             else if (config != null)
                 TrainingScoreboard.SetStatus("ยืนยัน" + RuleCore.ExtinguisherRules.ThaiName(type) + "แล้ว  ต่อไป: ดึงสลัก (R / Grip ซ้าย)");
             else
@@ -788,6 +796,7 @@ namespace FireSafetyTraining
                 ? "PASS: " + RuleCore.PassSequence.ThaiName(step) + " ถูกต้อง"
                 : "PASS: " + RuleCore.PassSequence.ThaiName(step) + " ผิดลำดับ  ข้าม: " +
                   string.Join(", ", skipped.ConvertAll(RuleCore.PassSequence.ThaiName).ToArray()));
+            if (result != RuleCore.ItemResult.Passed) WarningSound.Play(RuleCore.WarningCatalog.PassOutOfOrder);
             nextStatusTime = Time.unscaledTime + 1.5f; // let the trainee read it
         }
 
@@ -845,7 +854,7 @@ namespace FireSafetyTraining
             LockAll();
             FireExtinguisherInventory.InputLocked = true;
 
-            string text = SessionBook.ResultText(sheet, result, note, stored, storeMessage);
+            string text = RuleCore.ResultPage.Text(sheet, result, note, stored, storeMessage);
             if (config != null && !FireIsOut)
             {
                 if (!stored) TrainingProgram.Notice = storeMessage; // the result comes only after the evacuation, which may be aborted
@@ -983,6 +992,7 @@ namespace FireSafetyTraining
         private void HidePanel()
         {
             panelWanted = false;
+            panelWarning = null;
             if (panelCanvas != null)
                 panelCanvas.SetActive(false);
         }
@@ -1021,6 +1031,11 @@ namespace FireSafetyTraining
                 panelCanvas.SetActive(visible);
             if (!visible)
                 return;
+            if (panelWarning != null)
+            {
+                WarningSound.Play(panelWarning); // when the text can be read, not while the help covers it
+                panelWarning = null;
+            }
             if (hudCamera == null || !hudCamera.isActiveAndEnabled)
             {
                 hudCamera = FireExtinguisherInventory.ActiveHudCamera;

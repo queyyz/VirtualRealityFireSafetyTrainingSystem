@@ -216,7 +216,7 @@ adb install -r .\<ไฟล์>.apk
 | ข้อความและคำเตือน (NFR-09) | ข้อความสำคัญเป็นภาษาไทย คำเตือนมีทั้งข้อความและเสียงตรงกัน (SRS 1.2: ผู้ใช้นำร่องอย่างน้อย 80% บอกความหมายคำเตือนที่สุ่ม 5 รายการได้ถูก) |
 | ผลการเรียนรู้ (EV2) | ความรู้หลังฝึกเฉลี่ย ≥ 16/20 (เพิ่ม 20 จุดเปอร์เซ็นต์เป็นเป้าหมายรอง) · self-efficacy หลังฝึกเฉลี่ย ≥ 4 จาก 5 ใช้ทบทวนคุณภาพ ไม่ใช่เงื่อนไขตรวจรับแอป |
 
-**ผลทดสอบล่าสุด:** ยังไม่มีผลทดสอบบนแว่น · [unit test ของกฎ](tests/README.md) (รันนอก Unity 24 ธ.ค. 2569) ผ่าน 118 จาก 122 กรณี อีก 4 รอผู้เชี่ยวชาญ ผลรอบแรกอยู่ใน[รายงาน CP3](docs/vv/cp3/02-unit-test-and-coverage.md) · [integration test](tests/integration/README.md) ผ่าน 79 จาก 79 กรณีหลังแก้ข้อบกพร่องใน [defect-log](docs/vv/defect-log.md) การแก้ยังไม่มีหลักฐานการตรวจในฉากจริง คะแนนของต้นแบบจึงยังใช้เป็นผลวิจัยไม่ได้
+**ผลทดสอบล่าสุด:** ยังไม่มีผลทดสอบบนแว่น · [unit test ของกฎ](tests/README.md) (รันนอก Unity 30 ธ.ค. 2569) ผ่าน 122 จาก 126 กรณี อีก 4 รอผู้เชี่ยวชาญ ผลรอบแรกอยู่ใน[รายงาน CP3](docs/vv/cp3/02-unit-test-and-coverage.md) · [integration test](tests/integration/README.md) ผ่าน 79 จาก 79 กรณีหลังแก้ข้อบกพร่องใน [defect-log](docs/vv/defect-log.md) การแก้ยังไม่มีหลักฐานการตรวจในฉากจริง คะแนนของต้นแบบจึงยังใช้เป็นผลวิจัยไม่ได้
 
 ### 3.5 ปัญหาที่พบบ่อย
 
@@ -247,7 +247,7 @@ adb install -r .\<ไฟล์>.apk
 | V&V Strategy | [`docs/vv/02-vv-strategy.md`](docs/vv/02-vv-strategy.md) | ฉบับ 1.3 · 23 ธ.ค. 2569 |
 | CP1 ผลการทบทวน SRS | [`docs/vv/cp1/`](docs/vv/cp1/README.md) | ส่งแล้ว 13 ธ.ค. 2569 |
 | CP2 แผนการทดสอบหลัก | [`docs/vv/cp2/`](docs/vv/cp2/README.md) | Master Test Plan ฉบับ 1.0 ทะเบียนความเสี่ยง และการประมาณการ (23 ธ.ค. 2569) |
-| กรณีทดสอบ | [`docs/vv/test-cases/`](docs/vv/test-cases/README.md) | 171 กรณี พร้อมเกณฑ์ยอมรับและแผนภาพสถานะ (23 ธ.ค. 2569) |
+| กรณีทดสอบ | [`docs/vv/test-cases/`](docs/vv/test-cases/README.md) | 175 กรณี พร้อมเกณฑ์ยอมรับและแผนภาพสถานะ (23 ธ.ค. 2569) |
 | CP3 Test Design | [`docs/vv/cp3/`](docs/vv/cp3/README.md) | เทคนิคต่อความต้องการ ผล unit test, coverage และ RTM ฉบับขยาย (23 ธ.ค. 2569) |
 | แผนข้อมูลทดสอบ (D12) | [`docs/vv/test-data-plan.md`](docs/vv/test-data-plan.md) · [`tests/data/`](tests/data/) | ข้อมูลสังเคราะห์ทั้งหมด สร้างด้วย `npm run seed` (23 ธ.ค. 2569) |
 | Integration test (D13) | [`tests/integration/`](tests/integration/README.md) · [`docs/vv/defect-log.md`](docs/vv/defect-log.md) | 79 กรณี รันนอก Unity (24 ธ.ค. 2569) |

@@ -259,31 +259,5 @@ namespace FireSafetyTraining
             record.outcome = record.status;
             record.feedback = result.Feedback;
         }
-
-        /// <summary>The result as the trainee reads it (FR-04.05).</summary>
-        public static string ResultText(RuleCore.ScoreSheet sheet, RuleCore.ScoreResult result, string note, bool stored, string storeMessage)
-        {
-            var text = new StringBuilder();
-            text.Append("ผล: ").Append(RuleCore.ScoreCalculator.ThaiOutcome(result.Outcome));
-            if (result.HasScore)
-                text.Append("   คะแนน ").Append(result.DisplayTotal.ToString("0.0", CultureInfo.InvariantCulture)).Append(" / 100");
-            text.Append('\n').Append(result.OutcomeReason);
-            if (!string.IsNullOrEmpty(note)) text.Append(" · ").Append(note);
-            text.Append("\n\n");
-            foreach (RuleCore.ScoreComponent c in sheet.Components)
-            {
-                text.Append("• ").Append(c.Label).Append(": ");
-                text.Append(c.IsApplicable
-                    ? c.Earned.ToString("0.#", CultureInfo.InvariantCulture) + "/" + c.Weight.ToString("0", CultureInfo.InvariantCulture)
-                    : "N/A").Append('\n');
-            }
-            if (result.Feedback.Count > 0)
-            {
-                text.Append("\nสิ่งที่ควรปรับ:\n");
-                foreach (string f in result.Feedback) text.Append("- ").Append(f).Append('\n');
-            }
-            text.Append('\n').Append(stored ? "บันทึกผลแล้ว" : storeMessage);
-            return text.ToString();
-        }
     }
 }

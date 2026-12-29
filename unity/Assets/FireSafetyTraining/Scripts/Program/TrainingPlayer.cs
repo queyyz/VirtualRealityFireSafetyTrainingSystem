@@ -2,6 +2,7 @@ using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
+using RuleCore = VRFireSafety.Core;
 
 namespace FireSafetyTraining
 {
@@ -106,6 +107,13 @@ namespace FireSafetyTraining
             XRJoystickMovement.SnapDegrees = TrainingComfort.TurnDegrees;
             XRJoystickMovement.JumpAllowed = false;
             TrainingComfort.ApplyVolume();
+        }
+
+        /// <summary>Shows a warning together with its sound (UI-01).</summary>
+        public void Warn(string code, float seconds = 4f)
+        {
+            Toast(RuleCore.WarningCatalog.Text(code), seconds);
+            WarningSound.Play(code);
         }
 
         public void Toast(string message, float seconds = 4f)
