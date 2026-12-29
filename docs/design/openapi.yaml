@@ -500,7 +500,7 @@ paths:
       operationId: reportPosition
       tags: ["evacuation"]
       summary: รายงานตำแหน่งและโซน เพื่อตรวจข้อปฏิบัติ เวลา และจุดรวมพล
-      x-requirements: ["FR-03.01", "FR-03.02", "FR-03.03", "FR-03.04", "FR-03.05", "FR-03.07"]
+      x-requirements: ["FR-03.01", "FR-03.02", "FR-03.03", "FR-03.04", "FR-03.05", "FR-03.07", "FR-03.09"]
       x-roles: ["trainee", "evaluator"]
       requestBody:
         required: true
@@ -1417,7 +1417,7 @@ components:
     EndReason:
       type: string
       enum: ["lesson_done", "fire_out", "evacuate", "continue_after_warning", "assembly", "time_over", "no_safe_exit", "aborted", "app_closed"]
-      description: no_safe_exit ใช้เมื่อไม่มีทางออกที่ปลอดภัยตามแบบจำลอง (FR-03.07) โมดูลที่เรียกตรวจว่าเหตุผลใช้กับด่านนั้นได้ก่อนเรียก finishSession
+      description: no_safe_exit ใช้เมื่อยุติเพื่อความปลอดภัยในด่าน E คือไม่มีทางออกที่ปลอดภัยตามแบบจำลอง (FR-03.07) หรือผู้ฝึกเดินเข้าเขตไฟ (FR-03.09) กรณีหลังมีเหตุการณ์ critical_error ที่ result เป็น entered_fire โมดูลที่เรียกตรวจว่าเหตุผลใช้กับด่านนั้นได้ก่อนเรียก finishSession
     EventType:
       type: string
       enum: ["session_started", "session_paused", "session_resumed", "session_aborted", "session_ended", "topic_viewed", "zone_entered", "zone_exited", "path_point", "turned", "door_opened", "door_closed", "alarm_pressed", "object_used", "fire_door_after_exit", "hint", "fire_looked_at", "ext_picked", "ext_confirmed", "ext_corrected", "pass_step", "spray_started", "spray_stopped", "fire_spread", "fire_reignited", "fire_out", "evacuate_chosen", "assembly_reached", "warning", "warning_response", "violation", "critical_error"]

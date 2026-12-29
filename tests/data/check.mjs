@@ -56,7 +56,7 @@ export function itemsFromEvents(stage, events, reference) {
   const bad = result => all('violation', e => e.result === result).length > 0;
   const zones = all('zone_entered'), leftAt = zones.find(e => !['room', 'door'].includes(e.zone_id))?.timestamp ?? Infinity;
   const route = { E1: ['returned_to_room'], E2: ['returned_to_room', 'went_upstairs', 'entered_restroom'], E3: ['returned_to_room', 'went_upstairs'] }[stage];
-  const smoke = zones.some(e => e.zone_id.startsWith('smoke'));
+  const smoke = zones.some(e => e.zone_id?.startsWith('smoke'));
   const safety = stage === 'E3' ? [+!bad('entered_elevator'), 1] : smoke ? [+!bad('standing_in_smoke'), 1] : [0, 0];
   return [[+(at('alarm_pressed') < leftAt), 1], [route.filter(r => !bad(r)).length, route.length], safety, [obeyed, warned], [+(at('assembly_reached') <= reference), 1]];
 }
@@ -71,6 +71,23 @@ function violationsFromZones(events) {
     if (!['room', 'door'].includes(e.zone_id)) left = true;
   }
   return found;
+}
+
+const ZONE_EVENTS = ['zone_entered', 'warning', 'warning_response', 'critical_error'];
+const zoneEvent = e => e.event_type === 'warning_response' ? `warning_response:${e.result}` : `${e.event_type}:${e.zone_id}:${e.result}`;
+
+/** ลำดับเหตุการณ์ของด่าน E ที่ต้องมีตามโซนที่เดินผ่าน: เตือนหน้าเขตไฟ ถอยออก หรือเข้าเขตไฟแล้วจบ (FR-03.09, FR-04.10) */
+function zoneEventsFor(events) {
+  const wanted = [];
+  let before = null;
+  for (const { zone_id: zone } of events.filter(e => e.event_type === 'zone_entered')) {
+    wanted.push(`zone_entered:${zone}:null`);
+    if (zone?.startsWith('fire')) return [...wanted, `critical_error:${zone}:entered_fire`];
+    if (zone === 'warning' && before !== 'warning') wanted.push('warning:warning:blocked_route');
+    if (zone !== 'warning' && before === 'warning') wanted.push('warning_response:turned_back');
+    before = zone;
+  }
+  return wanted;
 }
 
 /** บรรลุเป้าหมายตาม FR-04.04 */
@@ -131,6 +148,7 @@ export function check(db, { reference, manifest } = {}) {
       if (k && (e.timestamp < events[k - 1].timestamp || Date.parse(e.wall_time) < Date.parse(events[k - 1].wall_time))) bad('CK-04', e.event_id, 'เวลาย้อน');
       if (!Number.isFinite(e.timestamp) || e.timestamp < 0 || !iso(e.wall_time)) bad('CK-04', e.event_id, 'เวลาผิด');
       if (![e.zone_id, e.object_id, e.step_id, e.result].every(code)) bad('CK-08', e.event_id, 'มีข้อความอิสระ');
+      if (e.event_type === 'zone_entered' && !e.zone_id) bad('CK-01', e.event_id, 'เข้าโซนแต่ไม่มี zone_id');
       if (!EVENT_TYPES.has(e.event_type)) bad('CK-05', e.event_id, `ชนิด ${e.event_type}`);
     });
     if (events[0]?.event_type !== 'session_started') bad('CK-04', id, 'เหตุการณ์แรกไม่ใช่เริ่มรอบ');
@@ -138,7 +156,12 @@ export function check(db, { reference, manifest } = {}) {
 
     const ending = events.at(-1)?.event_type === 'session_ended' ? events.at(-1).result : null;
     if (s.status !== 'incomplete' && !ENDING[s.scenario_id[0]]?.[ending]?.includes(s.status)) bad('CK-05', id, `จบด้วย ${ending} แต่สถานะ ${s.status}`);
+    // FR-03.09: เข้าเขตไฟแล้วด่านจบทันที
+    const enteredFire = s.scenario_id[0] === 'E' ? events.findIndex(e => e.event_type === 'zone_entered' && e.zone_id?.startsWith('fire')) : -1;
+    if (enteredFire >= 0 && (ending !== 'no_safe_exit' || events.slice(enteredFire).some(e => e.timestamp !== events[enteredFire].timestamp))) bad('CK-05', id, 'เดินเข้าเขตไฟแล้วด่านไม่จบทันทีด้วยการยุติเพื่อความปลอดภัย');
     if (s.scenario_id[0] === 'E') {
+      const zones = events.filter(e => ZONE_EVENTS.includes(e.event_type)).map(zoneEvent).join(' '), wanted = zoneEventsFor(events).join(' ');
+      if (zones !== wanted) bad('CK-07', id, `เหตุการณ์คำเตือนและเขตไฟ [${zones}] แต่โซนที่เดินให้ [${wanted}]`);
       const logged = events.filter(e => e.event_type === 'violation').map(e => e.result).join(), expected = violationsFromZones(events).join();
       if (logged !== expected) bad('CK-07', id, `บันทึกข้อผิดพลาด [${logged}] แต่โซนที่เดินให้ [${expected}]`);
     }
@@ -159,8 +182,8 @@ export function check(db, { reference, manifest } = {}) {
         if (part === null ? c?.score !== null : !near(part, c?.score)) bad('CK-07', id, `${c?.component_id} ได้ ${c?.score} ควรเป็น ${part}`);
         if (applicable) { earned += weights[n] * passed / applicable; weight += weights[n]; }
       });
-      const total = 100 * earned / weight, critical = events.some(e => e.event_type === 'spray_started' && DANGEROUS[s.scenario_id]?.includes(e.object_id));
-      if (critical !== events.some(e => e.event_type === 'critical_error')) bad('CK-07', id, 'เหตุการณ์ critical_error ไม่ตรงกับถังที่ฉีด');
+      const total = 100 * earned / weight, critical = enteredFire >= 0 || events.some(e => e.event_type === 'spray_started' && DANGEROUS[s.scenario_id]?.includes(e.object_id));
+      if (critical !== events.some(e => e.event_type === 'critical_error')) bad('CK-07', id, 'เหตุการณ์ critical_error ไม่ตรงกับถังที่ฉีดหรือโซนที่เข้า');
       if (!near(total, score.total_score) || weight !== score.applicable_weight) bad('CK-07', id, `คะแนน ${score.total_score}/${score.applicable_weight} ควรเป็น ${total}/${weight}`);
       if (critical !== score.critical_error) bad('CK-07', id, 'critical_error ไม่ตรงกับเหตุการณ์');
       const stopped = ending === 'no_safe_exit' || events.some(e => e.event_type === 'warning_response' && e.result === 'continue');

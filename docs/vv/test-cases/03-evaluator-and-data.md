@@ -1,6 +1,6 @@
 # เมนูผู้ประเมิน เหตุการณ์ และไฟล์ส่งออก
 
-อ้าง SRS ฉบับ 1.3 · [กลับไปรายการกรณีทดสอบ](README.md)
+อ้าง SRS ฉบับ 1.4 · [กลับไปรายการกรณีทดสอบ](README.md)
 
 ## 1. TC-22 PIN และรหัสผู้ทดลอง (equivalence partitioning และ boundary value analysis)
 
