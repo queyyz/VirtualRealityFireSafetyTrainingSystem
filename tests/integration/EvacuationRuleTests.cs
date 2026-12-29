@@ -111,19 +111,35 @@ namespace VRFireSafety.Integration
             Assert.That(t.Sheet.Find(StageScoring.ItemEvacHeedWarning).Result, Is.EqualTo(ItemResult.Failed));
         }
 
-        [TestCase(true, ItemResult.Failed, TestName = "IT-03-13 (FR-04.10) walked into the fire after the warning")]
+        [TestCase(true, ItemResult.Failed, TestName = "IT-03-13 (TC-08-09, FR-03.09) walked into the fire after the warning")]
         [TestCase(false, ItemResult.NotApplicable, TestName = "IT-03-13 (FR-03.07) no safe exit left while warned")]
         public void SafetyStopInFrontOfTheFire_WarningWasNotFollowed(bool intoFire, ItemResult goal)
         {
             var t = Tracker("E1");
+            t.RaiseAlarm();
             t.Tick(1, ReplayTests.At("corridor"));
+            t.Tick(1, ReplayTests.At("smoke_low"));
             t.Tick(1, ReplayTests.At("warning"));
+            Assert.That(t.Warning, Does.Contain("ให้ถอยออก"));
+            Assert.That(log, Does.Contain("warning:blocked_route"));
             var p = ReplayTests.At("warning");
-            if (intoFire) p.InHazard = true; else p.SafeExitExists = false;
+            // The fire zone is next to the warning zone, so the trainee leaves one and enters the other in the same step.
+            if (intoFire) { p = ReplayTests.At("fire_main_stairs"); p.InHazard = true; }
+            else p.SafeExitExists = false;
             t.Tick(1, p);
             Assert.That(t.Sheet.Find(StageScoring.ItemEvacHeedWarning).Result, Is.EqualTo(ItemResult.Failed));
             Assert.That(t.Sheet.Find(StageScoring.ItemReachAssembly).Result, Is.EqualTo(goal));
-            Assert.That(ScoreCalculator.Compute(t.Sheet, t.BuildEndState()).Outcome, Is.EqualTo(SessionOutcome.SafetyTermination));
+            var end = t.BuildEndState();
+            var score = ScoreCalculator.Compute(t.Sheet, end);
+            Assert.That(score.Outcome, Is.EqualTo(SessionOutcome.SafetyTermination));
+            Assert.That(end.CriticalError, Is.EqualTo(intoFire));
+            Assert.That(log, Does.Not.Contain("warning_response:turned_back"));
+            Assert.That(log.Count(x => x == "critical_error:entered_fire"), Is.EqualTo(intoFire ? 1 : 0));
+            if (!intoFire) return;
+            // Acceptance example of FR-03.09: 15 + 30 + 25 + 0 + 0, and the reason is shown.
+            Assert.That(t.End, Is.EqualTo(EvacuationEnd.EnteredHazard));
+            Assert.That(score.RawTotal, Is.EqualTo(70));
+            Assert.That(score.OutcomeReason, Does.Contain("เดินเข้าเส้นทางที่มีไฟ"));
         }
 
         [TestCase(TestName = "IT-03-09 (TC-06-03, FR-01.05)")]

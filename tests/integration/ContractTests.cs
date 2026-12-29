@@ -133,6 +133,7 @@ namespace VRFireSafety.Integration
             string list = System.Text.RegularExpressions.Regex.Match(checker, @"EVENT_TYPES = new Set\(\[(.*?)\]\)", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
             var known = System.Text.RegularExpressions.Regex.Matches(list, "'([a-z_]+)'").Select(m => m.Groups[1].Value);
             Assert.That(BehaviorLog.EventTypes, Is.EquivalentTo(known));
+            Assert.That(BehaviorLog.EventTypes, Is.EquivalentTo(api["components"]["schemas"]["EventType"]["enum"].AsArray().Select(x => x.GetValue<string>())), "EventType in openapi.yaml");
 
             // The Unity layer cannot run here, so its calls are read from the source.
             var calls = new System.Text.RegularExpressions.Regex(@"(?<![A-Za-z])(?:Event|[Ll]og|book\.Event)\((?:time, )?(?:[A-Za-z.]+ \? )?""([a-z_]+)""(?: : ""([a-z_]+)"")?");

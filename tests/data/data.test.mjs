@@ -80,6 +80,56 @@ test('รับรอบที่ถูกต้องแต่ไม่มี�
   for (const c of db.suite.filter(y => !y.items)) assert.equal(c.expect.goal, false);
 });
 
+test('เดินเข้าเขตไฟในด่าน E เป็นข้อผิดพลาดวิกฤตและยุติเพื่อความปลอดภัย (FR-03.09)', () => {
+  const enterFire = () => {
+    const db = build(), x = db.sessions.find(y => y.case_id === 'SC-05'), id = x.session.session_id;
+    x.events = x.events.filter(e => ['session_started', 'alarm_pressed'].includes(e.event_type));
+    const start = Date.parse(x.session.start_time);
+    for (const [t, type, zone, result = null] of [[8, 'zone_entered', 'corridor'], [12, 'zone_entered', 'smoke_low'], [16, 'zone_entered', 'warning'], [16, 'warning', 'warning', 'blocked_route'],
+      [18, 'zone_entered', 'fire_main_stairs'], [18, 'critical_error', 'fire_main_stairs', 'entered_fire'], [18, 'session_ended', null, 'no_safe_exit']])
+      x.events.push({ ...x.events[0], timestamp: t, wall_time: new Date(start + t * 1000 + 7 * 3600e3).toISOString().replace('Z', '+07:00'), event_type: type, zone_id: zone, result });
+    const number = () => x.events.forEach((e, i) => { e.event_id = `${id}-${String(i + 1).padStart(4, '0')}`; });
+    number();
+    const r = score('E1', '15:P 30:P 25:P 15:X 15:X');
+    x.session.status = 'safety_terminated';
+    x.session.end_time = x.events.at(-1).wall_time;
+    Object.assign(x.score, { component_scores: r.parts, applicable_weight: r.weight, total_score: r.total, critical_error: true, outcome: 'safety_terminated', feedback: [] });
+    return { db, x, number };
+  };
+  const good = enterFire();
+  assert.equal(good.x.score.total_score, 70); // เกณฑ์ยอมรับ FR-03.09
+  assert.deepEqual(check(good.db, { reference: REFERENCE_SECONDS }), []);
+
+  // ปรับคะแนนให้เข้ากับเหตุการณ์ปลอมด้วย เพื่อให้มีแต่กฎที่ทดสอบอยู่เท่านั้นที่จับได้
+  const fault = (message, change, items) => {
+    const f = enterFire();
+    change(f.x.events, f.x);
+    f.number();
+    if (items) {
+      const r = score('E1', items);
+      Object.assign(f.x.score, { component_scores: r.parts, applicable_weight: r.weight, total_score: r.total });
+    }
+    const found = check(f.db, { reference: REFERENCE_SECONDS });
+    assert.ok(found.length > 0 && found.every(p => p.includes(message)), `${change} -> ${found.join('\n') || 'ไม่พบอะไร'}`);
+  };
+  const order = 'เหตุการณ์คำเตือนและเขตไฟ', stop = 'เขตไฟแล้วด่านไม่จบทันที';
+  const at = (events, type) => events.findIndex(e => e.event_type === type);
+  const response = (events, result) => events.splice(at(events, 'warning') + 1, 0, { ...events[at(events, 'warning')], event_type: 'warning_response', result });
+  fault(order, events => events.splice(at(events, 'critical_error'), 0, { ...events[at(events, 'critical_error')] }));
+  fault(order, events => { events[at(events, 'critical_error')].result = 'water'; });
+  fault(order, events => { events[at(events, 'critical_error')].zone_id = 'corridor'; });
+  fault(order, events => events.splice(-1, 0, { ...events.at(-3), zone_id: 'corridor' })); // เดินต่อหลังเข้าเขตไฟ
+  fault(order, events => { [events[events.length - 3], events[events.length - 2]] = [events.at(-2), events.at(-3)]; });
+  fault(order, events => response(events, 'turned_back'), '15:P 30:P 25:P 15:P 15:X');
+  fault(order, events => response(events, 'evacuate'), '15:P 30:P 25:P 15:P 15:X');
+  fault(order, events => events.splice(at(events, 'warning'), 1), '15:P 30:P 25:P 15:N 15:X');
+  fault(stop, events => { events.at(-1).timestamp += 5; });
+  fault(stop, (events, x) => { events.at(-1).result = x.session.status = 'aborted'; x.score = null; });
+  const empty = enterFire();
+  empty.x.events[at(empty.x.events, 'zone_entered')].zone_id = null;
+  assert.ok(check(empty.db, { reference: REFERENCE_SECONDS }).some(p => p.includes('ไม่มี zone_id'))); // ต้องรายงาน ไม่ใช่หยุดทำงาน
+});
+
 test('ใช้ถังอันตรายแม้ฉีดไม่โดนไฟก็เป็นข้อผิดพลาดวิกฤต (FR-02.09)', () => {
   const sim = simulateFire('F3', { spray: [{ from: 11, to: 12, type: 'water', aim: 'miss' }] });
   assert.equal(sim.cause, 'critical_error');
