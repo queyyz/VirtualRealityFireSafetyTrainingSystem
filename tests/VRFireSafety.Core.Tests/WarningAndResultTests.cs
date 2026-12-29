@@ -5,12 +5,12 @@ using VRFireSafety.Core;
 
 namespace VRFireSafety.Tests
 {
-    /// <summary>TC-03-20, TC-25-04 and TC-25-05: warnings have text and sound (UI-01), a safety stop says why above the score (UI-03).</summary>
+    /// <summary>TC-03-25, TC-25-04 and TC-25-05: warnings have text and sound (UI-01), a safety stop says why above the score (UI-03).</summary>
     public class WarningAndResultTests
     {
         private const int Rate = 22050;
 
-        [TestCase(TestName = "TC-03-20")]
+        [TestCase(TestName = "TC-03-25")]
         public void EveryWarning_HasThaiTextAndSound()
         {
             var fire = new[] { EvacuationReason.FireTooLarge, EvacuationReason.AgentEmpty, EvacuationReason.CriticalError, EvacuationReason.TimeLimit }.Select(FireModel.ReasonCode);

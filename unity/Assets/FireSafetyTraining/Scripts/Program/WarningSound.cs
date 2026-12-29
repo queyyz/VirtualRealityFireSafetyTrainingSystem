@@ -32,6 +32,7 @@ namespace FireSafetyTraining
                 instance.source = instance.gameObject.AddComponent<AudioSource>();
                 instance.source.playOnAwake = false;
                 instance.source.ignoreListenerVolume = true;
+                instance.source.priority = 0; // never dropped when many sounds play
             }
             AudioClip voice = Resources.Load<AudioClip>("FireSafetyTraining/Warnings/" + code);
             instance.source.clip = voice != null ? voice : Tone(warning.Tone);
