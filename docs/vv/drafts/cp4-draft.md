@@ -7,8 +7,8 @@
 ## 1. ก่อนย้ายไป docs/vv/cp4/
 
 - [x] แก้ข้อบกพร่อง major แล้วรัน integration ใหม่แบบเข้มงวด (24 ธ.ค. นอก Unity)
-- [ ] ตรวจการแก้ DEF-01 ถึง DEF-13 ในฉากจริง แล้วปิด issue
-- [ ] รัน integration ใน Unity PlayMode ครบ 10 TC
+- [ ] ตรวจการแก้ DEF-01 ถึง DEF-15 ในฉากจริงตาม[รายการลองเล่น](play-checklist.md) แล้วปิด issue
+- [ ] รัน integration ใน Unity PlayMode ครบ 10 TC (รายการลองเล่นเก็บหลักฐานได้บางส่วน ดูข้อ 11 ของรายการ)
 - [x] CI บน `main` รัน unit และ integration test และมี[ลิงก์ผล](https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem/actions/runs/51407847422) (ต้องเปลี่ยนเป็นลิงก์ของรุ่นที่ส่ง)
 - [ ] มีผล system test บนแว่นพร้อมรุ่นอุปกรณ์
 - [ ] วัด NFR-06 และ NFR-07 บนแว่นแล้ว
