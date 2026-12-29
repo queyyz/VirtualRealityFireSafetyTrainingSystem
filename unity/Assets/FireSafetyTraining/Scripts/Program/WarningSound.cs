@@ -18,6 +18,7 @@ namespace FireSafetyTraining
 
         public static bool IsPlaying => instance != null && instance.source.isPlaying;
 
+        /// <summary>The latest warning replaces one that still sounds, as its text does.</summary>
         public static void Play(string code)
         {
             RuleCore.WarningEntry warning = RuleCore.WarningCatalog.Find(code);
@@ -29,6 +30,7 @@ namespace FireSafetyTraining
             if (instance == null)
             {
                 instance = new GameObject("WarningSound").AddComponent<WarningSound>();
+                DontDestroyOnLoad(instance.gameObject); // the evacuation scene may load before the sound ends
                 instance.source = instance.gameObject.AddComponent<AudioSource>();
                 instance.source.playOnAwake = false;
                 instance.source.ignoreListenerVolume = true;

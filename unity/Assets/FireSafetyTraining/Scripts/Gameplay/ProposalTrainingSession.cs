@@ -87,6 +87,7 @@ namespace FireSafetyTraining
         private bool saved;
         private double pausedSeconds;
         private bool panelWanted;
+        private string panelWarning; // the panel shows this warning and has not played its sound yet
         private bool helpPause;
         private bool choicePause;
         private string sceneName = "";
@@ -540,7 +541,7 @@ namespace FireSafetyTraining
                 Event("warning", null, null, RuleCore.FireModel.ReasonCode(tick.NewWarning));
                 phase = Phase.WarningChoice;
                 LockAll();
-                WarningSound.Play(RuleCore.FireModel.ReasonCode(tick.NewWarning));
+                panelWarning = RuleCore.FireModel.ReasonCode(tick.NewWarning);
                 ShowPanel("ระบบแนะนำให้อพยพ\n\n" + RuleCore.FireModel.ThaiReason(tick.NewWarning) +
                           (tick.CriticalApplied
                               ? "\n" + RuleCore.ExtinguisherRules.WrongChoiceExplanation(fireClass, ProposalRules.ToCore(TypeOf(actor)))
@@ -988,6 +989,7 @@ namespace FireSafetyTraining
         private void HidePanel()
         {
             panelWanted = false;
+            panelWarning = null;
             if (panelCanvas != null)
                 panelCanvas.SetActive(false);
         }
@@ -1026,6 +1028,11 @@ namespace FireSafetyTraining
                 panelCanvas.SetActive(visible);
             if (!visible)
                 return;
+            if (panelWarning != null)
+            {
+                WarningSound.Play(panelWarning); // when the text can be read, not while the help covers it
+                panelWarning = null;
+            }
             if (hudCamera == null || !hudCamera.isActiveAndEnabled)
             {
                 hudCamera = FireExtinguisherInventory.ActiveHudCamera;

@@ -5,7 +5,7 @@ using VRFireSafety.Core;
 
 namespace VRFireSafety.Tests
 {
-    /// <summary>TC-03-25, TC-25-04 and TC-25-05: warnings have text and sound (UI-01), a safety stop says why above the score (UI-03).</summary>
+    /// <summary>TC-03-25, TC-03-26, TC-25-04 and TC-25-05: warnings have text and sound (UI-01), a safety stop says why above the score (UI-03).</summary>
     public class WarningAndResultTests
     {
         private const int Rate = 22050;
@@ -30,6 +30,15 @@ namespace VRFireSafety.Tests
                 for (int k = 0; k < i; k++) Assert.That(tones[i], Is.Not.EqualTo(tones[k]));
         }
 
+        [TestCase(TestName = "TC-03-26")]
+        public void WarningTone_FitsWhatTheTextAsksFor()
+        {
+            Func<WarningTone, string[]> codes = tone => WarningCatalog.All.Where(w => w.Tone == tone).Select(w => w.Code).ToArray();
+            Assert.That(codes(WarningTone.Evacuate), Is.EquivalentTo(new[] { "level_60", "agent_empty", "critical_error", "over_60_seconds" }));
+            Assert.That(codes(WarningTone.TurnBack), Is.EquivalentTo(new[] { "blocked_route", "returned_to_room", "entered_elevator", "elevator_not_working", "went_upstairs", "entered_restroom" }));
+            Assert.That(codes(WarningTone.Caution), Is.EquivalentTo(new[] { "wrong_extinguisher", "pass_out_of_order", "breaker_off_still_class_c", "standing_in_smoke" }));
+        }
+
         private static string[] Page(StageEndState end)
         {
             var sheet = new ScoreSheet();
@@ -48,7 +57,9 @@ namespace VRFireSafety.Tests
         public void OtherResults_KeepTheScoreOnTheFirstLine()
         {
             Assert.That(Page(new StageEndState { GoalsMet = true })[0], Is.EqualTo("ผล: ผ่าน   คะแนน 100.0 / 100"));
-            Assert.That(Page(new StageEndState { Aborted = true })[0], Is.EqualTo("ผล: หยุดกลางคัน"));
+            var aborted = Page(new StageEndState { Aborted = true });
+            Assert.That(aborted[0], Is.EqualTo("ผล: หยุดกลางคัน"));
+            Assert.That(aborted, Has.None.Contains(" / 100")); // no total
         }
     }
 }
